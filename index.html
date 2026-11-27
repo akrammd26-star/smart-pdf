@@ -1,0 +1,940 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="color-scheme" content="light"/>
+<meta name="description" content="Smart PDF offers 30 free online PDF tools — merge, split, compress, convert, edit, sign, protect, OCR and more. All tools run in your browser with no sign-up, no uploads and no fees. Always free."/>
+<meta name="keywords" content="free PDF tools, merge PDF, split PDF, compress PDF, PDF converter, JPG to PDF, PDF to Word, edit PDF, sign PDF, OCR PDF"/>
+<meta name="robots" content="index, follow"/>
+<meta property="og:type" content="website"/>
+<meta property="og:title" content="Smart PDF — Free Online PDF Tools: Merge, Split, Compress, Convert"/>
+<meta property="og:description" content="30 free PDF tools in your browser: merge, split, compress, convert, edit, sign, protect and OCR PDFs. No sign-up, no uploads, always free."/>
+<meta name="twitter:card" content="summary"/>
+<meta name="twitter:title" content="Smart PDF — Free Online PDF Tools: Merge, Split, Compress, Convert"/>
+<meta name="twitter:description" content="30 free PDF tools in your browser — merge, split, compress, convert, edit and secure PDFs. No sign-up required."/>
+<link rel="icon" href="data:,"/>
+<title>Smart PDF — Free Online PDF Tools: Merge, Split, Compress, Convert</title>
+<!--
+  ============================================================
+  GOOGLE ADSENSE — OWNER TO FILL IN
+  ============================================================
+  1. Get your publisher ID from Google AdSense (looks like ca-pub-1234567890123456).
+  2. Search this file for ca-pub-XXXXXXXXXXXXXXXX and replace EVERY occurrence
+     with your real ID — including the ADSENSE_PUBLISHER_ID constant in the
+     script at the bottom of this page.
+  3. Optionally set data-ad-slot values on each <ins class="adsbygoogle">
+     if you create separate ad units in AdSense; responsive auto format
+     works without them.
+  Until a real ID is filled in, ad slots show a small grey placeholder box
+  (no error, no broken layout).
+  ============================================================
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@cantoo/pdf-lib@2.11.1/dist/pdf-lib.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/gitbrent/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.0.5/dist/tesseract.min.js"></script>
+<style>
+:root{--navy:#0A1931;--ink:#1E2430;--muted:#5B6472;--red:#E5322D;--red-dark:#C82824;--bg:#F5F5FA;--card:#fff;--line:#E6E8EF;--sky:#EAF0FF;--blue:#185ADB;--green:#0F9D6B;--shadow:0 8px 24px rgba(10,25,49,.08)}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;min-height:100vh}
+button,input,select,textarea{font:inherit}button{cursor:pointer;min-height:44px}
+a{color:var(--blue)}
+/* HEADER — iLovePDF style */
+.topbar{position:sticky;top:0;z-index:60;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.08)}
+.topbar-in{max-width:1180px;margin:0 auto;padding:10px 16px;display:grid;grid-template-columns:48px 1fr 48px;align-items:center}
+.icon-btn-top{width:44px;height:44px;border:0;background:transparent;border-radius:10px;display:grid;place-items:center;color:var(--ink)}
+.icon-btn-top:hover{background:#F1F2F7}
+.icon-btn-top svg{width:26px;height:26px}
+.logo{justify-self:center;display:flex;align-items:center;gap:7px;font-size:clamp(22px,5vw,30px);font-weight:800;letter-spacing:-.03em;color:#111;text-decoration:none;line-height:1}
+.logo .heart{width:.95em;height:.95em;display:inline-block;vertical-align:-.08em}
+.logo .smart{color:var(--navy)}
+.apps-btn{justify-self:end}
+/* DRAWER */
+.backdrop{position:fixed;inset:0;background:rgba(10,20,40,.45);z-index:70;display:none}
+.backdrop.open{display:block}
+.drawer{position:fixed;top:0;left:0;bottom:0;width:min(340px,88vw);background:#fff;z-index:80;display:none;overflow-y:auto;box-shadow:4px 0 24px rgba(0,0,0,.15);padding:14px 22px 32px}
+.drawer.open{display:block;animation:drawerIn .28s ease}
+@keyframes drawerIn{from{transform:translateX(-100%)}to{transform:translateX(0)}}
+@media(prefers-reduced-motion:reduce){.drawer.open{animation:none}}
+.drawer-close{margin-left:auto;display:grid;place-items:center;width:44px;height:44px;border:0;background:transparent;border-radius:50%;font-size:26px;color:#111}
+.drawer-close:hover{background:#F1F2F7}
+.drawer h3{margin:26px 0 6px;font-size:14px;letter-spacing:.06em;color:#8A919E;font-weight:700}
+.drawer-item{display:flex;align-items:center;gap:14px;width:100%;border:0;background:transparent;text-align:left;padding:10px 6px;border-radius:10px;font-size:16.5px;font-weight:500;color:#16181D;min-height:48px}
+.drawer-item:hover{background:#F6F6FA}
+.drawer-item.active{color:var(--red);font-weight:700}
+.d-ico{width:30px;height:30px;border-radius:7px;display:grid;place-items:center;color:#fff;font-size:13px;font-weight:800;flex-shrink:0;line-height:1}
+.c-org{background:#F0563C}.c-opt{background:#5FA832}.c-jpg{background:#F5B921;color:#5b4300}.c-word{background:#2B579A}.c-ppt{background:#D24726}.c-xls{background:#217346}.c-html{background:#F59E0B}.c-from{background:#7C6BD9}.c-edit{background:#7C6BD9}.c-sec{background:#607D8B}
+/* APPS PANEL */
+.apps-panel{position:fixed;top:64px;right:12px;z-index:75;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 44px rgba(10,25,49,.18);width:min(380px,94vw);padding:18px;display:none}
+.apps-panel.open{display:block}
+.apps-panel h3{margin:0 0 12px;font-size:15px;color:var(--navy)}
+.apps-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-height:60vh;overflow-y:auto}
+.apps-grid button{border:0;background:transparent;border-radius:14px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--ink);text-align:center}
+.apps-grid button:hover{background:#F5F5FA}
+.apps-grid .d-ico{width:38px;height:38px;border-radius:10px;font-size:15px}
+.apps-extra{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+.apps-extra button{border:1px solid var(--line);background:#fff;border-radius:999px;font-weight:700;font-size:13px;padding:0 10px}
+/* MAIN */
+main{flex:1;width:100%}
+.wrap{max-width:820px;margin:0 auto;padding:0 16px 56px}
+.view{display:none}.view.active{display:block}
+.tool-hero{text-align:center;padding:52px 10px 0}
+.tool-hero h1{margin:0;font-size:clamp(30px,6vw,40px);font-weight:800;letter-spacing:-.02em;color:#23242B}
+.tool-hero p{margin:14px auto 0;max-width:520px;font-size:clamp(16px,3.6vw,19px);line-height:1.55;color:#3E4350}
+.big-red{display:flex;align-items:center;justify-content:center;width:100%;max-width:640px;margin:34px auto 0;min-height:76px;background:var(--red);color:#fff;border:0;border-radius:14px;font-size:clamp(20px,5vw,25px);font-weight:700;box-shadow:0 6px 16px rgba(229,50,45,.25);padding:0 20px;text-align:center;cursor:pointer}
+.big-red:hover{background:var(--red-dark)}
+.cloud-row{display:flex;justify-content:flex-end;gap:12px;max-width:640px;margin:14px auto 0}
+.cloud-btn{width:50px;height:50px;min-height:50px;border-radius:50%;border:0;background:var(--red);color:#fff;display:grid;place-items:center;box-shadow:0 4px 10px rgba(229,50,45,.25)}
+.cloud-btn:hover{background:var(--red-dark)}
+.cloud-btn svg{width:24px;height:24px;fill:#fff}
+.cloud-mini{width:38px;height:38px;min-height:38px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--ink);display:inline-grid;place-items:center;vertical-align:middle}
+.cloud-mini:hover{border-color:#C3CDF0;background:var(--sky)}
+.cloud-mini svg{width:19px;height:19px;fill:#3E4350}
+.sample-link{display:block;margin:22px auto 0;background:none;border:0;color:var(--muted);font-size:13.5px;text-decoration:underline}
+/* WORKSPACE CARDS */
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow);margin-top:26px;text-align:left}
+.drop{border:2px dashed #C3CDF0;background:var(--sky);border-radius:16px;padding:24px 16px;text-align:center;transition:background .15s,border-color .15s}
+.drop.drag{border-color:var(--red);background:#FDECEC}
+.drop strong{font-size:16px}.drop p{color:var(--muted);font-size:13px;line-height:1.6}
+.btn{border:0;border-radius:999px;padding:0 18px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px}
+.btn-primary{background:var(--blue);color:#fff}.btn-red{background:var(--red);color:#fff}.btn-ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}.btn-navy{background:var(--navy);color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+.field label{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:6px}
+.field input,.field select,.field textarea{width:100%;height:46px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:#fff;color:var(--ink)}
+.field textarea{height:auto;padding:10px 12px}
+input[type=range]{accent-color:var(--red)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:640px){.form-grid{grid-template-columns:1fr}}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:12px;margin-top:14px}
+.thumb{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
+.thumb img{width:100%;height:110px;object-fit:cover;display:block;background:#E2E8F0}
+.thumb-foot{padding:8px}.thumb-foot p{margin:0;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.icon-row{display:flex;gap:6px;margin-top:7px}.mini-btn{flex:1;min-height:36px;border:1px solid var(--line);background:#fff;border-radius:8px;font-size:13px;cursor:pointer}
+.file-list{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.file-row{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:14px;padding:12px;background:#fff;flex-wrap:wrap}
+.file-badge{width:44px;height:52px;border-radius:8px;background:var(--red);color:#fff;display:grid;place-items:center;font-weight:800;font-size:11px;flex-shrink:0}
+.file-row b{font-size:14px;display:block}.file-row span{font-size:12px;color:var(--muted)}
+.doc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}@media(max-width:900px){.doc-grid{grid-template-columns:1fr 1fr}}@media(max-width:560px){.doc-grid{grid-template-columns:1fr}}
+.doc{border:1px solid var(--line);border-radius:18px;padding:16px;background:#fff}
+.pill{display:inline-flex;padding:4px 9px;border-radius:999px;font-size:11px;font-weight:700}.pill-green{background:#DCFCE7;color:#166534}.pill-blue{background:var(--sky);color:var(--blue)}
+.tag{align-self:flex-start;background:#FFF4E5;color:#9A6200;font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:999px;letter-spacing:.02em}
+.seg{display:flex;background:#fff;border:1px solid var(--line);padding:4px;border-radius:999px;gap:4px;flex-wrap:wrap}.seg button{flex:1;border:0;background:transparent;border-radius:999px;font-weight:700;padding:0 12px}.seg button.on{background:var(--navy);color:#fff}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}@media(max-width:640px){.levels{grid-template-columns:1fr}}
+.level{border:2px solid var(--line);border-radius:16px;padding:16px;background:#fff;text-align:left}.level.on{border-color:var(--blue);background:var(--sky)}
+.progress{height:10px;background:var(--line);border-radius:999px;overflow:hidden}.progress i{display:block;height:100%;background:var(--blue);width:0;transition:width .3s}
+.kbd{font-size:12.5px;color:var(--muted)}
+.success{background:#ECFDF5;border:1px solid #A7F3D0;color:#065F46;border-radius:14px;padding:14px;line-height:1.6}
+.warnbox{background:#FFF7ED;border:1px solid #FED7AA;color:#7C2D12;border-radius:14px;padding:14px;line-height:1.6}
+.page-thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px}
+.page-thumb{border:2px solid var(--line);border-radius:14px;padding:8px;background:#fff;color:#0F172A;cursor:pointer}.page-thumb.sel{border-color:var(--blue)}
+.page-thumb img{width:100%;border-radius:8px}
+.switch{display:flex;align-items:center;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--line);gap:12px;text-align:left}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--blue);flex-shrink:0}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:26px;z-index:99;background:var(--navy);color:#fff;padding:12px 16px;border-radius:999px;font-weight:600;font-size:14px;box-shadow:0 12px 30px rgba(0,0,0,.25);display:none;max-width:92vw;text-align:center}
+.modal{position:fixed;inset:0;background:rgba(2,6,23,.55);display:none;place-items:center;z-index:90;padding:16px}.modal.open{display:grid}
+.modal-box{background:#fff;border-radius:20px;padding:22px;max-width:440px;width:100%;max-height:86vh;overflow-y:auto}
+.modal-box h3{margin:0 0 8px}.modal-box .mbody{color:var(--muted);line-height:1.65;font-size:14.5px}.modal-box .mbody b{color:var(--ink)}
+.stage-wrap{border:1px solid var(--line);border-radius:14px;background:#E9ECF3;padding:10px;text-align:center;overflow:auto}
+.stage-wrap canvas{max-width:100%;height:auto;background:#fff;box-shadow:0 2px 10px rgba(10,25,49,.18);touch-action:none}
+.sig-pad{border:2px dashed #C3CDF0;border-radius:12px;background:#fff;touch-action:none;max-width:100%}
+.diff-add{background:#ECFDF5;color:#065F46}.diff-del{background:#FEF2F2;color:#991B1B;text-decoration:line-through}
+.diff-line{font-family:ui-monospace,Menlo,monospace;font-size:12px;padding:5px 9px;border-radius:7px;margin:3px 0;white-space:pre-wrap;word-break:break-word;line-height:1.5}
+footer{background:#fff;border-top:1px solid var(--line);padding:36px 16px 22px;font-size:13.5px;color:#3E4350;margin-top:20px}
+footer .f-in{max-width:1180px;margin:0 auto}
+.f-cols{display:grid;grid-template-columns:repeat(6,1fr);gap:22px}
+@media(max-width:900px){.f-cols{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:560px){.f-cols{grid-template-columns:1fr 1fr}}
+.f-cols h4{margin:0 0 10px;font-size:12px;letter-spacing:.07em;color:#8A919E;font-weight:800}
+.f-cols button{display:block;background:none;border:0;padding:4px 0;min-height:30px;color:#3E4350;font-size:13.5px;text-align:left;font-weight:500}
+.f-cols button:hover{color:var(--red)}
+.f-bottom{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);margin-top:26px;padding-top:16px}
+.f-bottom select{height:40px;border:1px solid var(--line);border-radius:999px;padding:0 12px;background:#fff;font-weight:600}
+.sub-head{text-align:center;padding:40px 10px 0}.sub-head h1{margin:0;font-size:clamp(27px,5.5vw,36px);font-weight:800;color:#23242B}.sub-head p{color:#3E4350;margin:10px auto 0;max-width:520px;line-height:1.55}
+.back-link{display:inline-block;margin-top:22px;color:var(--muted);font-size:14px;font-weight:600;background:none;border:0;text-decoration:underline}
+/* HOME — iLovePDF-style tool grid */
+#view-home{width:min(1160px,calc(100vw - 24px));position:relative;left:50%;transform:translateX(-50%)}
+.home-hero{text-align:center;padding:44px 10px 0}
+.home-hero h1{margin:0;font-size:clamp(26px,5.4vw,38px);font-weight:800;letter-spacing:-.02em;color:#23242B}
+.home-hero p{margin:12px auto 0;max-width:640px;font-size:clamp(15px,3.4vw,17.5px);line-height:1.55;color:#3E4350}
+.home-filters{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:24px 0 20px;padding:0 4px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:0 16px;font-weight:700;font-size:13.5px;min-height:40px;color:var(--ink)}
+.chip:hover{border-color:#C3CDF0}
+.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.home-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));gap:14px}
+.tool-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 16px;text-align:left;display:flex;flex-direction:column;gap:9px;min-height:152px;width:100%;transition:box-shadow .15s ease,transform .15s ease}
+.tool-card:hover{box-shadow:0 10px 26px rgba(10,25,49,.13);transform:translateY(-2px)}
+@media(prefers-reduced-motion:reduce){.tool-card{transition:none}.tool-card:hover{transform:none}}
+.tool-card h3{margin:0;font-size:16.5px;font-weight:700;color:#23242B;line-height:1.25}
+.tool-card p{margin:0;font-size:13px;line-height:1.5;color:var(--muted)}
+.tool-ico{width:46px;height:46px;border-radius:11px;display:grid;place-items:center;flex-shrink:0}
+.tool-ico svg{width:27px;height:27px;display:block}
+.apps-grid .tool-ico{width:38px;height:38px;border-radius:10px}
+.apps-grid .tool-ico svg{width:22px;height:22px}
+@media(max-width:560px){.home-grid{grid-template-columns:1fr 1fr;gap:10px}.tool-card{padding:14px 12px;min-height:140px;gap:7px}.tool-card h3{font-size:14.5px}.tool-card p{font-size:12px}.tool-ico{width:40px;height:40px}.tool-ico svg{width:24px;height:24px}}
+/* ADS — AdSense-ready slots */
+.ad-wrap{width:100%;max-width:970px;margin:22px auto 6px;padding:0 4px;text-align:center}
+.ad-wrap--home-top{margin-top:18px}
+.ad-wrap--home-bottom{margin-top:28px;margin-bottom:8px}
+.ad-wrap--tool{margin-top:20px;margin-bottom:2px}
+.ad-label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#9AA0AE;font-weight:600;margin:0 0 6px;line-height:1}
+.ad-slot{background:#F1F2F7;border:1px dashed #D4D8E2;border-radius:10px;min-height:90px;display:flex;align-items:center;justify-content:center;padding:14px 16px;overflow:hidden}
+.ad-slot--leaderboard{min-height:90px}
+.ad-slot--banner{min-height:90px}
+.ad-slot--in-tool{min-height:90px}
+.ad-placeholder{color:#8A919E;font-size:13px;line-height:1.5;max-width:520px}
+.ad-placeholder code{background:#E6E8EF;border-radius:4px;padding:1px 5px;font-size:12px;color:#5B6472}
+.ad-ins{display:none;width:100%}
+.ads-live .ad-ins{display:block}
+.ads-live .ad-placeholder{display:none}
+.ads-live .ad-slot{background:#fff;border-color:var(--line);padding:4px}
+@media(max-width:640px){.ad-slot,.ad-slot--leaderboard,.ad-slot--banner,.ad-slot--in-tool{min-height:64px}.ad-wrap{margin-top:16px}}
+/* LEGAL PAGES (Privacy / Terms / About) */
+.modal-box--legal{max-width:680px;text-align:left}
+.modal-box--legal .mbody{font-size:14px;color:#3E4350}
+.modal-box--legal .mbody h4{color:var(--ink);margin:18px 0 6px;font-size:15px}
+.modal-box--legal .mbody h4:first-child{margin-top:2px}
+.modal-box--legal .mbody p{margin:0 0 10px}
+.modal-box--legal .mbody ul{margin:0 0 10px;padding-left:20px}
+.modal-box--legal .mbody li{margin-bottom:5px}
+.legal-date{font-size:12.5px;color:#8A919E;margin-bottom:4px}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topbar-in">
+<button class="icon-btn-top" onclick="openDrawer()" aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<a class="logo" href="#" onclick="openTool('home');return false"><span class="smart">Smart</span><svg class="heart" viewBox="0 0 24 24" aria-hidden="true"><path fill="#E5322D" d="M12 21s-7.5-4.9-10-9.3C.4 8.6 1.8 4.5 5.4 3.6c2-.5 4.1.3 5.3 1.9l1.3 1.7 1.3-1.7c1.2-1.6 3.3-2.4 5.3-1.9 3.6.9 5 5 3.4 8.1C19.5 16.1 12 21 12 21z"/><path fill="#fff" opacity=".85" d="M17.5 3.2l3.4 3.4h-2.6a.8.8 0 0 1-.8-.8V3.2z"/></svg><span>PDF</span></a>
+<button class="icon-btn-top apps-btn" onclick="toggleApps(event)" aria-label="All tools"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="5" r="1.8"/><circle cx="12" cy="5" r="1.8"/><circle cx="19" cy="5" r="1.8"/><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/><circle cx="5" cy="19" r="1.8"/><circle cx="12" cy="19" r="1.8"/><circle cx="19" cy="19" r="1.8"/></svg></button>
+</div></header>
+
+<div id="backdrop" class="backdrop" onclick="closeDrawer()"></div>
+<aside id="drawer" class="drawer" aria-label="All PDF tools">
+<button class="drawer-close" onclick="closeDrawer()" aria-label="Close menu">✕</button>
+<div id="drawerSections"></div>
+<h3>MY WORKSPACE</h3>
+<button class="drawer-item" onclick="openTool('docs')"><span class="d-ico c-word">▦</span>My Documents</button>
+<button class="drawer-item" onclick="openTool('recent')"><span class="d-ico c-opt">◷</span>Recent Files</button>
+<button class="drawer-item" onclick="openTool('settings')"><span class="d-ico c-html">⚙</span>Settings</button>
+</aside>
+
+<div id="appsPanel" class="apps-panel"><h3>All Smart PDF tools</h3><div id="appsGrid" class="apps-grid"></div>
+<div class="apps-extra"><button onclick="openTool('docs')">📁 My Documents</button><button onclick="openTool('settings')">⚙️ Settings</button></div></div>
+
+<main><div class="wrap">
+
+<!-- HOME — ALL TOOLS GRID -->
+<section id="view-home" class="view active">
+<!-- AdSense: Homepage top leaderboard — TO FILL IN your publisher ID (see ADSENSE_PUBLISHER_ID in the script below) -->
+<div class="ad-wrap ad-wrap--home-top" role="complementary" aria-label="Advertisement">
+<p class="ad-label">Advertisement</p>
+<div class="ad-slot ad-slot--leaderboard">
+<ins class="adsbygoogle ad-ins" style="display:block" data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-ad-slot="" data-ad-format="auto" data-full-width-responsive="true"></ins>
+<span class="ad-placeholder">Ad space — 728 × 90 leaderboard<br>Add your AdSense publisher ID (<code>ca-pub-XXXXXXXXXXXXXXXX</code>) to show ads here.</span>
+</div>
+</div>
+<div class="home-hero"><h1 data-i18n="heroTitle">All the PDF tools you need, in one place</h1><p data-i18n="heroSub">Merge, split, compress, convert, edit and secure your PDFs — right in your browser, with no uploads and no sign-up.</p></div>
+<div class="home-filters" id="homeFilters"></div>
+<div class="home-grid" id="homeGrid"></div>
+<!-- AdSense: Homepage bottom banner — TO FILL IN your publisher ID -->
+<div class="ad-wrap ad-wrap--home-bottom" role="complementary" aria-label="Advertisement">
+<p class="ad-label">Advertisement</p>
+<div class="ad-slot ad-slot--banner">
+<ins class="adsbygoogle ad-ins" style="display:block" data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-ad-slot="" data-ad-format="auto" data-full-width-responsive="true"></ins>
+<span class="ad-placeholder">Ad space — responsive banner<br>Add your AdSense publisher ID (<code>ca-pub-XXXXXXXXXXXXXXXX</code>) to show ads here.</span>
+</div>
+</div>
+</section>
+
+<!-- JPG TO PDF -->
+<section id="view-jpg" class="view">
+<div class="tool-hero"><h1>JPG to PDF</h1><p>Convert JPG images to PDF in seconds. Easily adjust orientation and margins.</p></div>
+<div id="jpgDrop">
+<label class="big-red">Select JPG images<input id="imgInput" type="file" accept="image/jpeg,image/png" multiple hidden></label>
+<div class="cloud-row">
+<button class="cloud-btn" onclick="cloudImport('jpg','drive')" aria-label="Import from Google Drive" title="Google Drive"><svg viewBox="0 0 24 24"><path d="M8.2 3h7.6L22 14.5H15.8L8.2 3zM7.1 5.2L2 14.5l3.1 5.3L12.2 7 7.1 5.2zM9.4 21h11.1l-3-5.2H6.4l3 5.2z" transform="scale(.92) translate(1,1)"/></svg></button>
+<button class="cloud-btn" onclick="cloudImport('jpg','dropbox')" aria-label="Import from Dropbox" title="Dropbox"><svg viewBox="0 0 24 24"><path d="M6 3l6 4-6 4L0 7l6-4zm12 0l6 4-6 4-6-4 6-4zM0 15l6-4 6 4-6 4-6-4zm24 0l-6 4-6-4 6-4 6 4zM6 16.6l6 4 6-4-6 3-6-3z" transform="scale(.92) translate(1,0)"/></svg></button>
+</div>
+<p class="kbd" style="text-align:center;margin-top:10px">…or drag &amp; drop images anywhere on this panel</p>
+</div>
+<button class="sample-link" onclick="addSampleImages(event)">No images handy? Use sample images</button>
+
+<div id="imgWorkspace" style="display:none">
+<div class="card">
+<div id="imgThumbs" class="thumbs"></div>
+<p class="kbd" style="margin-top:12px">Use ↑ ↓ to reorder, ⟳ to rotate, ✕ to remove a page.</p>
+<div class="form-grid" style="margin-top:16px">
+<div class="field"><label>PDF filename</label><input id="imgName" value="My Document"></div>
+<div class="field"><label>Page size</label><select id="imgSize"><option>A4</option><option>A3</option><option>Letter</option><option>Original</option></select></div>
+<div class="field"><label>Orientation</label><select id="imgOrient"><option>Portrait</option><option>Landscape</option></select></div>
+<div class="field"><label>Margins</label><select id="imgMargin"><option value="0">No margin</option><option value="18" selected>Small margin</option><option value="36">Normal margin</option></select></div>
+</div>
+<div id="imgProgress" style="display:none;margin-top:16px"><div class="progress"><i id="imgBar"></i></div><p class="kbd" id="imgProgText">Converting…</p></div>
+<div id="imgSuccess" style="display:none;margin-top:14px" class="success"></div>
+<button class="btn btn-red" style="width:100%;margin-top:16px;height:52px" onclick="convertImages()">Convert to PDF →</button>
+</div></div>
+<!-- AdSense: In-tool slot — TO FILL IN your publisher ID (replace ca-pub-XXXXXXXXXXXXXXXX) -->
+<div class="ad-wrap ad-wrap--tool" role="complementary" aria-label="Advertisement">
+<p class="ad-label">Advertisement</p>
+<div class="ad-slot ad-slot--in-tool">
+<ins class="adsbygoogle ad-ins" style="display:block" data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-ad-slot="" data-ad-format="auto" data-full-width-responsive="true"></ins>
+<span class="ad-placeholder">Ad space — responsive banner<br>Add your AdSense publisher ID (<code>ca-pub-XXXXXXXXXXXXXXXX</code>) to show ads here.</span>
+</div>
+</div>
+</section>
+
+<!-- MERGE -->
+<section id="view-merge" class="view"><div class="sub-head"><h1>Merge PDF</h1><p>Combine multiple PDFs into one — in the exact order you choose.</p></div>
+<div class="card"><div class="drop" data-drop="merge"><strong>Add PDF files</strong><p>Select 2 or more PDFs, or drag &amp; drop them here. Original quality is preserved.</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;align-items:center"><label class="btn btn-red">Select PDF files<input id="mergeInput" type="file" accept="application/pdf" multiple hidden></label><button class="btn btn-ghost" onclick="addSamplePdfs('merge')">Use sample PDFs</button><button class="cloud-mini" onclick="cloudImport('merge','drive')" title="Import from Google Drive" aria-label="Import from Google Drive"><svg viewBox="0 0 24 24"><path d="M8.2 3h7.6L22 14.5H15.8L8.2 3zM7.1 5.2L2 14.5l3.1 5.3L12.2 7 7.1 5.2zM9.4 21h11.1l-3-5.2H6.4l3 5.2z" transform="scale(.92) translate(1,1)"/></svg></button><button class="cloud-mini" onclick="cloudImport('merge','dropbox')" title="Import from Dropbox" aria-label="Import from Dropbox"><svg viewBox="0 0 24 24"><path d="M6 3l6 4-6 4L0 7l6-4zm12 0l6 4-6 4-6-4 6-4zM0 15l6-4 6 4-6 4-6-4zm24 0l-6 4-6-4 6-4 6 4zM6 16.6l6 4 6-4-6 3-6-3z" transform="scale(.92) translate(1,0)"/></svg></button></div></div>
+<div id="mergeList" class="file-list"></div><p class="kbd" id="mergeCount">0 files selected • Add at least 2 to merge</p>
+<div class="field" style="margin-top:14px"><label>Output filename</label><input id="mergeName" value="Merged Document"></div>
+<div id="mergeSuccess" style="display:none;margin-top:14px" class="success"></div>
+<button class="btn btn-red" style="width:100%;margin-top:16px;height:52px" onclick="doMerge()">Merge PDFs →</button></div>
+<!-- AdSense: In-tool slot — TO FILL IN your publisher ID (replace ca-pub-XXXXXXXXXXXXXXXX) -->
+<div class="ad-wrap ad-wrap--tool" role="complementary" aria-label="Advertisement">
+<p class="ad-label">Advertisement</p>
+<div class="ad-slot ad-slot--in-tool">
+<ins class="adsbygoogle ad-ins" style="display:block" data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-ad-slot="" data-ad-format="auto" data-full-width-responsive="true"></ins>
+<span class="ad-placeholder">Ad space — responsive banner<br>Add your AdSense publisher ID (<code>ca-pub-XXXXXXXXXXXXXXXX</code>) to show ads here.</span>
+</div>
+</div>
+</section>
+
+<!-- COMPRESS -->
+<section id="view-compress" class="view"><div class="sub-head"><h1>Compress PDF</h1><p>Re-render pages as optimised images to really shrink the file. The original is never changed.</p></div>
+<div class="card"><div class="drop" data-drop="compress"><strong>Choose a PDF to compress</strong><p id="compInfo">No file selected yet. Drag &amp; drop works here too.</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;align-items:center"><label class="btn btn-red">Select PDF file<input id="compInput" type="file" accept="application/pdf" hidden></label><button class="btn btn-ghost" onclick="addSamplePdfs('compress')">Use sample PDF</button><button class="cloud-mini" onclick="cloudImport('compress','drive')" title="Import from Google Drive" aria-label="Import from Google Drive"><svg viewBox="0 0 24 24"><path d="M8.2 3h7.6L22 14.5H15.8L8.2 3zM7.1 5.2L2 14.5l3.1 5.3L12.2 7 7.1 5.2zM9.4 21h11.1l-3-5.2H6.4l3 5.2z" transform="scale(.92) translate(1,1)"/></svg></button><button class="cloud-mini" onclick="cloudImport('compress','dropbox')" title="Import from Dropbox" aria-label="Import from Dropbox"><svg viewBox="0 0 24 24"><path d="M6 3l6 4-6 4L0 7l6-4zm12 0l6 4-6 4-6-4 6-4zM0 15l6-4 6 4-6 4-6-4zm24 0l-6 4-6-4 6-4 6 4zM6 16.6l6 4 6-4-6 3-6-3z" transform="scale(.92) translate(1,0)"/></svg></button></div></div>
+<div class="levels" style="margin-top:16px">
+<button class="level" data-level="low" onclick="pickLevel(this)"><b>Low</b><p style="color:var(--muted);font-size:13px;line-height:1.5">200 DPI • quality 85<br>Best for printing</p></button>
+<button class="level on" data-level="medium" onclick="pickLevel(this)"><b>Medium ★</b><p style="color:var(--muted);font-size:13px;line-height:1.5">150 DPI • quality 72<br>Best for sharing</p></button>
+<button class="level" data-level="high" onclick="pickLevel(this)"><b>High</b><p style="color:var(--muted);font-size:13px;line-height:1.5">100 DPI • quality 55<br>Smallest file</p></button></div>
+<div class="form-grid" style="margin-top:14px">
+<div class="field"><label>Resolution (DPI)</label><select id="compDpi"><option value="72">72 DPI — screen</option><option value="100">100 DPI</option><option value="150" selected>150 DPI — balanced</option><option value="200">200 DPI</option><option value="300">300 DPI — print</option></select></div>
+<div class="field"><label>JPEG quality — <span id="compQVal">72</span>%</label><input type="range" id="compQuality" min="30" max="95" value="72" oninput="document.getElementById('compQVal').textContent=this.value"></div>
+<div class="field"><label>Target max size (KB, optional)</label><input id="compTarget" type="number" min="20" placeholder="e.g. 500 — quality auto-adjusts down until reached"></div>
+<div class="field"><label>Grayscale</label><select id="compGray"><option value="0">Keep colour</option><option value="1">Convert to grayscale (smaller)</option></select></div>
+</div>
+<p class="kbd" style="margin-top:10px;line-height:1.6">How it works: every page is rendered at the chosen DPI and re-encoded as JPEG, so image-heavy PDFs shrink a lot. Pages become images, so text is no longer selectable in the compressed copy.</p>
+<div id="compProgress" style="display:none;margin-top:14px"><div class="progress"><i id="compBar"></i></div><p class="kbd" id="compProgText">Compressing…</p></div>
+<div id="compResult" style="margin-top:16px"></div>
+<button class="btn btn-red" style="width:100%;margin-top:16px;height:52px" onclick="doCompress()">Compress PDF →</button></div>
+<!-- AdSense: In-tool slot — TO FILL IN your publisher ID (replace ca-pub-XXXXXXXXXXXXXXXX) -->
+<div class="ad-wrap ad-wrap--tool" role="complementary" aria-label="Advertisement">
+<p class="ad-label">Advertisement</p>
+<div class="ad-slot ad-slot--in-tool">
+<ins class="adsbygoogle ad-ins" style="display:block" data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-ad-slot="" data-ad-format="auto" data-full-width-responsive="true"></ins>
+<span class="ad-placeholder">Ad space — responsive banner<br>Add your AdSense publisher ID (<code>ca-pub-XXXXXXXXXXXXXXXX</code>) to show ads here.</span>
+</div>
+</div>
+</section>
+
+<!-- SPLIT / EXTRACT -->
+<section id="view-split" class="view"><div class="sub-head"><h1 id="splitTitle">Split PDF</h1><p id="splitSub">Pull out just the pages you need.</p></div>
+<div class="card"><div class="drop" data-drop="split"><strong>Choose a PDF to split</strong><p id="splitInfo">No file selected yet. Drag &amp; drop works here too.</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;align-items:center"><label class="btn btn-red">Select PDF file<input id="splitInput" type="file" accept="application/pdf" hidden></label><button class="btn btn-ghost" onclick="addSamplePdfs('split')">Use sample PDF</button><button class="cloud-mini" onclick="cloudImport('split','drive')" title="Import from Google Drive" aria-label="Import from Google Drive"><svg viewBox="0 0 24 24"><path d="M8.2 3h7.6L22 14.5H15.8L8.2 3zM7.1 5.2L2 14.5l3.1 5.3L12.2 7 7.1 5.2zM9.4 21h11.1l-3-5.2H6.4l3 5.2z" transform="scale(.92) translate(1,1)"/></svg></button><button class="cloud-mini" onclick="cloudImport('split','dropbox')" title="Import from Dropbox" aria-label="Import from Dropbox"><svg viewBox="0 0 24 24"><path d="M6 3l6 4-6 4L0 7l6-4zm12 0l6 4-6 4-6-4 6-4zM0 15l6-4 6 4-6 4-6-4zm24 0l-6 4-6-4 6-4 6 4zM6 16.6l6 4 6-4-6 3-6-3z" transform="scale(.92) translate(1,0)"/></svg></button></div></div>
+<div class="seg" style="margin-top:16px"><button class="on" data-mode="extract" onclick="pickSplit(this)">Extract pages</button><button data-mode="range" onclick="pickSplit(this)">Page range</button><button data-mode="every" onclick="pickSplit(this)">Every page</button><button data-mode="size" onclick="pickSplit(this)">By file size</button><button data-mode="bookmarks" onclick="pickSplit(this)">By bookmarks</button></div>
+<div class="form-grid" style="margin-top:14px"><div class="field" id="splitPagesWrap"><label id="splitLabel">Pages (e.g. 1,3,5)</label><input id="splitPages" value="1,2"></div><div class="field" id="splitSizeWrap" style="display:none"><label>Max size per file (KB)</label><input id="splitSizeKb" type="number" value="500" min="30"></div><div class="field"><label>Output name prefix</label><input id="splitName" value="Split"></div></div>
+<p class="kbd" id="splitModeNote" style="margin-top:8px;line-height:1.6">Extract mode: one PDF containing exactly the pages you list.</p>
+<div id="splitResult" style="margin-top:14px"></div>
+<button class="btn btn-red" style="width:100%;margin-top:16px;height:52px" onclick="doSplit()">Split PDF →</button></div>
+<!-- AdSense: In-tool slot — TO FILL IN your publisher ID (replace ca-pub-XXXXXXXXXXXXXXXX) -->
+<div class="ad-wrap ad-wrap--tool" role="complementary" aria-label="Advertisement">
+<p class="ad-label">Advertisement</p>
+<div class="ad-slot ad-slot--in-tool">
+<ins class="adsbygoogle ad-ins" style="display:block" data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-ad-slot="" data-ad-format="auto" data-full-width-responsive="true"></ins>
+<span class="ad-placeholder">Ad space — responsive banner<br>Add your AdSense publisher ID (<code>ca-pub-XXXXXXXXXXXXXXXX</code>) to show ads here.</span>
+</div>
+</div>
+</section>
+
+<!-- ORGANISE / REMOVE / ROTATE / PAGE NUMBERS -->
+<section id="view-organise" class="view"><div class="sub-head"><h1 id="orgTitle">Organize PDF</h1><p id="orgSub">Tap a page to select it, then rotate, move or delete. Preview updates live.</p></div>
+<div class="card"><div class="drop" data-drop="organise"><strong>Choose a PDF to organise</strong><p id="orgInfo">No file selected — load the sample to try it instantly. Drag &amp; drop works here too.</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;align-items:center"><label class="btn btn-red">Select PDF file<input id="orgInput" type="file" accept="application/pdf" hidden></label><button class="btn btn-ghost" onclick="addSamplePdfs('organise')">Load sample PDF (4 pages)</button><button class="cloud-mini" onclick="cloudImport('organise','drive')" title="Import from Google Drive" aria-label="Import from Google Drive"><svg viewBox="0 0 24 24"><path d="M8.2 3h7.6L22 14.5H15.8L8.2 3zM7.1 5.2L2 14.5l3.1 5.3L12.2 7 7.1 5.2zM9.4 21h11.1l-3-5.2H6.4l3 5.2z" transform="scale(.92) translate(1,1)"/></svg></button><button class="cloud-mini" onclick="cloudImport('organise','dropbox')" title="Import from Dropbox" aria-label="Import from Dropbox"><svg viewBox="0 0 24 24"><path d="M6 3l6 4-6 4L0 7l6-4zm12 0l6 4-6 4-6-4 6-4zM0 15l6-4 6 4-6 4-6-4zm24 0l-6 4-6-4 6-4 6 4zM6 16.6l6 4 6-4-6 3-6-3z" transform="scale(.92) translate(1,0)"/></svg></button></div></div>
+<div id="orgPages" class="page-thumbs" style="margin-top:16px"></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn btn-ghost" onclick="orgAction('left')">← Move left</button><button class="btn btn-ghost" onclick="orgAction('right')">Move right →</button><button class="btn btn-ghost" onclick="orgAction('rotate')">⟳ Rotate selected 90°</button><button class="btn btn-ghost" onclick="orgAction('rotateAll')">⟳ Rotate ALL pages 90°</button><button class="btn btn-ghost" onclick="orgAction('delete')">🗑 Delete page</button></div>
+<div class="switch"><span><b>Add page numbers</b><br><span class="kbd">Format and position below</span></span><input type="checkbox" id="orgNumbers" checked></div>
+<div class="form-grid" style="margin-top:10px">
+<div class="field"><label>Number format</label><select id="pnFormat"><option value="n">1, 2, 3…</option><option value="page">Page 1, Page 2…</option><option value="nofn">1 of 10</option><option value="pagenofn">Page 1 of 10</option></select></div>
+<div class="field"><label>Position</label><select id="pnPos"><option value="bc">Bottom centre</option><option value="bl">Bottom left</option><option value="br">Bottom right</option><option value="tc">Top centre</option><option value="tl">Top left</option><option value="tr">Top right</option></select></div>
+<div class="field"><label>Start at</label><input id="pnStart" type="number" value="1" min="0"></div>
+<div class="field"><label>Font size</label><select id="pnSize"><option>9</option><option selected>11</option><option>13</option><option>16</option></select></div>
+</div>
+<div class="switch"><span><b>Skip first page</b><br><span class="kbd">Leave the cover page unnumbered</span></span><input type="checkbox" id="pnSkipFirst"></div>
+<div class="switch"><span><b>Watermark</b><br><span class="kbd">Diagonal text across each page</span></span><input type="checkbox" id="orgWmOn"></div>
+<div class="field" style="margin-top:10px"><label>Watermark text</label><input id="orgWmText" value="CONFIDENTIAL"></div>
+<div id="orgSuccess" style="display:none;margin-top:14px" class="success"></div>
+<button class="btn btn-red" style="width:100%;margin-top:16px;height:52px" onclick="doOrganise()">Save organised PDF →</button></div>
+<!-- AdSense: In-tool slot — TO FILL IN your publisher ID (replace ca-pub-XXXXXXXXXXXXXXXX) -->
+<div class="ad-wrap ad-wrap--tool" role="complementary" aria-label="Advertisement">
+<p class="ad-label">Advertisement</p>
+<div class="ad-slot ad-slot--in-tool">
+<ins class="adsbygoogle ad-ins" style="display:block" data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-ad-slot="" data-ad-format="auto" data-full-width-responsive="true"></ins>
+<span class="ad-placeholder">Ad space — responsive banner<br>Add your AdSense publisher ID (<code>ca-pub-XXXXXXXXXXXXXXXX</code>) to show ads here.</span>
+</div>
+</div>
+</section>
+
+<!-- GENERIC TOOL (Repair, OCR, Office conversions, PDF/A, Unlock, Protect, Watermark, Sign) -->
+<section id="view-tool" class="view"><div class="sub-head"><h1 id="toolTitle">Tool</h1><p id="toolSub"></p></div>
+<div class="card"><div class="drop" data-drop="tool"><strong id="toolDropTitle">Choose your file</strong><p id="toolInfo">No file selected yet. Drag &amp; drop works here too.</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;align-items:center"><label class="btn btn-red"><span id="toolBtnLabel">Select file</span><input id="toolInput" type="file" hidden></label><button class="cloud-mini" onclick="cloudImport('tool','drive')" title="Import from Google Drive" aria-label="Import from Google Drive"><svg viewBox="0 0 24 24"><path d="M8.2 3h7.6L22 14.5H15.8L8.2 3zM7.1 5.2L2 14.5l3.1 5.3L12.2 7 7.1 5.2zM9.4 21h11.1l-3-5.2H6.4l3 5.2z" transform="scale(.92) translate(1,1)"/></svg></button><button class="cloud-mini" onclick="cloudImport('tool','dropbox')" title="Import from Dropbox" aria-label="Import from Dropbox"><svg viewBox="0 0 24 24"><path d="M6 3l6 4-6 4L0 7l6-4zm12 0l6 4-6 4-6-4 6-4zM0 15l6-4 6 4-6 4-6-4zm24 0l-6 4-6-4 6-4 6 4zM6 16.6l6 4 6-4-6 3-6-3z" transform="scale(.92) translate(1,0)"/></svg></button></div></div>
+<div class="field" id="toolTextWrap" style="display:none;margin-top:14px"><label id="toolTextLabel">Text</label><input id="toolText" value=""></div>
+<div id="toolOpts" style="margin-top:14px"></div>
+<div id="toolProgress" style="display:none;margin-top:14px"><div class="progress"><i id="toolBar"></i></div><p class="kbd" id="toolProgText">Working…</p></div>
+<div id="toolResult" style="margin-top:16px"></div>
+<button class="btn btn-red" style="width:100%;margin-top:16px;height:52px" onclick="doGenericTool()"><span id="toolActionLabel">Convert →</span></button>
+<!-- AdSense: In-tool slot — TO FILL IN your publisher ID (replace ca-pub-XXXXXXXXXXXXXXXX) -->
+<div class="ad-wrap ad-wrap--tool" role="complementary" aria-label="Advertisement">
+<p class="ad-label">Advertisement</p>
+<div class="ad-slot ad-slot--in-tool">
+<ins class="adsbygoogle ad-ins" style="display:block" data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-ad-slot="" data-ad-format="auto" data-full-width-responsive="true"></ins>
+<span class="ad-placeholder">Ad space — responsive banner<br>Add your AdSense publisher ID (<code>ca-pub-XXXXXXXXXXXXXXXX</code>) to show ads here.</span>
+</div>
+</div>
+<p class="kbd" id="toolNote" style="margin-top:12px;line-height:1.6"></p></div></section>
+
+<!-- EDIT PDF -->
+<section id="view-edit" class="view"><div class="sub-head"><h1>Edit PDF</h1><p>Add text, images, shapes and highlights onto any page — then save a new copy.</p></div>
+<div class="card"><div class="drop" data-drop="edit"><strong>Choose a PDF to edit</strong><p id="editInfo">No file selected yet. Drag &amp; drop works here too.</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;align-items:center"><label class="btn btn-red">Select PDF file<input id="editInput" type="file" accept="application/pdf" hidden></label><button class="btn btn-ghost" onclick="addSamplePdfs('edit')">Load sample PDF</button><button class="cloud-mini" onclick="cloudImport('edit','drive')" title="Import from Google Drive" aria-label="Import from Google Drive"><svg viewBox="0 0 24 24"><path d="M8.2 3h7.6L22 14.5H15.8L8.2 3zM7.1 5.2L2 14.5l3.1 5.3L12.2 7 7.1 5.2zM9.4 21h11.1l-3-5.2H6.4l3 5.2z" transform="scale(.92) translate(1,1)"/></svg></button><button class="cloud-mini" onclick="cloudImport('edit','dropbox')" title="Import from Dropbox" aria-label="Import from Dropbox"><svg viewBox="0 0 24 24"><path d="M6 3l6 4-6 4L0 7l6-4zm12 0l6 4-6 4-6-4 6-4zM0 15l6-4 6 4-6 4-6-4zm24 0l-6 4-6-4 6-4 6 4zM6 16.6l6 4 6-4-6 3-6-3z" transform="scale(.92) translate(1,0)"/></svg></button></div></div>
+<div id="editTools" style="display:none">
+<div class="seg" style="margin-top:16px"><button class="on" data-emode="text" onclick="pickEditMode(this)">✎ Text</button><button data-emode="image" onclick="pickEditMode(this)">🖼 Image</button><button data-emode="rect" onclick="pickEditMode(this)">▭ Shape</button><button data-emode="highlight" onclick="pickEditMode(this)">🖍 Highlight</button></div>
+<div class="form-grid" style="margin-top:12px">
+<div class="field" id="editTextWrap"><label>Text to add</label><input id="editText" value="Hello"></div>
+<div class="field"><label>Size</label><input id="editSize" type="number" value="16" min="6" max="96"></div>
+<div class="field"><label>Colour</label><input id="editColor" type="color" value="#0A1931" style="padding:4px"></div>
+<div class="field" id="editImgWrap" style="display:none"><label>Image file</label><input id="editImgInput" type="file" accept="image/*"></div>
+</div>
+<p class="kbd" style="margin-top:8px" id="editHint">Text mode: type your text, then tap on the page where it should go.</p>
+<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:12px;flex-wrap:wrap"><button class="btn btn-ghost" onclick="editNav(-1)">← Prev page</button><b id="editPageLabel">Page 1 of 1</b><button class="btn btn-ghost" onclick="editNav(1)">Next page →</button></div>
+<div class="stage-wrap" style="margin-top:10px"><canvas id="editCanvas" width="300" height="400"></canvas></div>
+<div id="editEls" class="file-list"></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn btn-ghost" onclick="editUndo()">↩ Undo last on this page</button><button class="btn btn-ghost" onclick="editClearPage()">Clear this page</button></div>
+<div id="editResult" style="margin-top:14px"></div>
+<button class="btn btn-red" style="width:100%;margin-top:16px;height:52px" onclick="doEditSave()">Save edited PDF →</button>
+</div></div>
+<!-- AdSense: In-tool slot — TO FILL IN your publisher ID (replace ca-pub-XXXXXXXXXXXXXXXX) -->
+<div class="ad-wrap ad-wrap--tool" role="complementary" aria-label="Advertisement">
+<p class="ad-label">Advertisement</p>
+<div class="ad-slot ad-slot--in-tool">
+<ins class="adsbygoogle ad-ins" style="display:block" data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-ad-slot="" data-ad-format="auto" data-full-width-responsive="true"></ins>
+<span class="ad-placeholder">Ad space — responsive banner<br>Add your AdSense publisher ID (<code>ca-pub-XXXXXXXXXXXXXXXX</code>) to show ads here.</span>
+</div>
+</div>
+</section>
+
+<!-- REDACT PDF -->
+<section id="view-redact" class="view"><div class="sub-head"><h1>Redact PDF</h1><p>Permanently black out sensitive text. Redacted pages are flattened into images, so the hidden text is removed — not just covered.</p></div>
+<div class="card"><div class="drop" data-drop="redact"><strong>Choose a PDF to redact</strong><p id="redactInfo">No file selected yet. Drag &amp; drop works here too.</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;align-items:center"><label class="btn btn-red">Select PDF file<input id="redactInput" type="file" accept="application/pdf" hidden></label><button class="btn btn-ghost" onclick="addSamplePdfs('redact')">Load sample PDF</button><button class="cloud-mini" onclick="cloudImport('redact','drive')" title="Import from Google Drive" aria-label="Import from Google Drive"><svg viewBox="0 0 24 24"><path d="M8.2 3h7.6L22 14.5H15.8L8.2 3zM7.1 5.2L2 14.5l3.1 5.3L12.2 7 7.1 5.2zM9.4 21h11.1l-3-5.2H6.4l3 5.2z" transform="scale(.92) translate(1,1)"/></svg></button><button class="cloud-mini" onclick="cloudImport('redact','dropbox')" title="Import from Dropbox" aria-label="Import from Dropbox"><svg viewBox="0 0 24 24"><path d="M6 3l6 4-6 4L0 7l6-4zm12 0l6 4-6 4-6-4 6-4zM0 15l6-4 6 4-6 4-6-4zm24 0l-6 4-6-4 6-4 6 4zM6 16.6l6 4 6-4-6 3-6-3z" transform="scale(.92) translate(1,0)"/></svg></button></div></div>
+<div id="redactTools" style="display:none">
+<div class="form-grid" style="margin-top:14px"><div class="field"><label>Find &amp; redact text</label><input id="redactTerm" placeholder="e.g. a name, email or account number"></div><div class="field"><label>&nbsp;</label><button class="btn btn-navy" style="width:100%" onclick="redactFind()">Find &amp; mark all matches</button></div></div>
+<p class="kbd" id="redactCount" style="margin-top:8px">No redactions yet. You can also drag a box directly on the page preview below.</p>
+<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:10px;flex-wrap:wrap"><button class="btn btn-ghost" onclick="redactNav(-1)">← Prev page</button><b id="redactPageLabel">Page 1 of 1</b><button class="btn btn-ghost" onclick="redactNav(1)">Next page →</button></div>
+<div class="stage-wrap" style="margin-top:10px"><canvas id="redactCanvas" width="300" height="400"></canvas></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn btn-ghost" onclick="redactUndo()">↩ Undo last box on this page</button><button class="btn btn-ghost" onclick="redactClear()">Clear all redactions</button></div>
+<div id="redactResult" style="margin-top:14px"></div>
+<button class="btn btn-red" style="width:100%;margin-top:16px;height:52px" onclick="doRedact()">Apply redactions &amp; save →</button>
+</div></div>
+<!-- AdSense: In-tool slot — TO FILL IN your publisher ID (replace ca-pub-XXXXXXXXXXXXXXXX) -->
+<div class="ad-wrap ad-wrap--tool" role="complementary" aria-label="Advertisement">
+<p class="ad-label">Advertisement</p>
+<div class="ad-slot ad-slot--in-tool">
+<ins class="adsbygoogle ad-ins" style="display:block" data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-ad-slot="" data-ad-format="auto" data-full-width-responsive="true"></ins>
+<span class="ad-placeholder">Ad space — responsive banner<br>Add your AdSense publisher ID (<code>ca-pub-XXXXXXXXXXXXXXXX</code>) to show ads here.</span>
+</div>
+</div>
+</section>
+
+<!-- COMPARE PDF -->
+<section id="view-compare" class="view"><div class="sub-head"><h1>Compare PDF</h1><p>Put two PDFs side by side and see exactly which lines of text changed.</p></div>
+<div class="card">
+<div class="form-grid">
+<div class="drop" data-drop="cmpA"><strong>First PDF (original)</strong><p id="cmpAInfo">No file selected.</p><label class="btn btn-red">Select PDF<input id="cmpAInput" type="file" accept="application/pdf" hidden></label></div>
+<div class="drop" data-drop="cmpB"><strong>Second PDF (revised)</strong><p id="cmpBInfo">No file selected.</p><label class="btn btn-red">Select PDF<input id="cmpBInput" type="file" accept="application/pdf" hidden></label></div>
+</div>
+<p class="kbd" style="margin-top:10px">Text-based comparison: pages are matched in order and compared line by line. Scanned image PDFs have no text layer to compare.</p>
+<div id="cmpResult" style="margin-top:14px"></div>
+<button class="btn btn-red" style="width:100%;margin-top:16px;height:52px" onclick="doCompare()">Compare PDFs →</button></div>
+<!-- AdSense: In-tool slot — TO FILL IN your publisher ID (replace ca-pub-XXXXXXXXXXXXXXXX) -->
+<div class="ad-wrap ad-wrap--tool" role="complementary" aria-label="Advertisement">
+<p class="ad-label">Advertisement</p>
+<div class="ad-slot ad-slot--in-tool">
+<ins class="adsbygoogle ad-ins" style="display:block" data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-ad-slot="" data-ad-format="auto" data-full-width-responsive="true"></ins>
+<span class="ad-placeholder">Ad space — responsive banner<br>Add your AdSense publisher ID (<code>ca-pub-XXXXXXXXXXXXXXXX</code>) to show ads here.</span>
+</div>
+</div>
+</section>
+
+<!-- CROP PDF -->
+<section id="view-crop" class="view"><div class="sub-head"><h1>Crop PDF</h1><p>Trim the margins of your PDF pages — handy for scans with big white borders.</p></div>
+<div class="card"><div class="drop" data-drop="crop"><strong>Choose a PDF to crop</strong><p id="cropInfo">No file selected yet. Drag &amp; drop works here too.</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;align-items:center"><label class="btn btn-red">Select PDF file<input id="cropInput" type="file" accept="application/pdf" hidden></label><button class="btn btn-ghost" onclick="addSamplePdfs('crop')">Load sample PDF</button><button class="cloud-mini" onclick="cloudImport('crop','drive')" title="Import from Google Drive" aria-label="Import from Google Drive"><svg viewBox="0 0 24 24"><path d="M8.2 3h7.6L22 14.5H15.8L8.2 3zM7.1 5.2L2 14.5l3.1 5.3L12.2 7 7.1 5.2zM9.4 21h11.1l-3-5.2H6.4l3 5.2z" transform="scale(.92) translate(1,1)"/></svg></button><button class="cloud-mini" onclick="cloudImport('crop','dropbox')" title="Import from Dropbox" aria-label="Import from Dropbox"><svg viewBox="0 0 24 24"><path d="M6 3l6 4-6 4L0 7l6-4zm12 0l6 4-6 4-6-4 6-4zM0 15l6-4 6 4-6 4-6-4zm24 0l-6 4-6-4 6-4 6 4zM6 16.6l6 4 6-4-6 3-6-3z" transform="scale(.92) translate(1,0)"/></svg></button></div></div>
+<div id="cropTools" style="display:none">
+<div class="stage-wrap" style="margin-top:16px"><canvas id="cropCanvas" width="300" height="400"></canvas></div>
+<div class="form-grid" style="margin-top:14px">
+<div class="field"><label>Trim left — <span id="cropLv">5</span>%</label><input type="range" id="cropL" min="0" max="45" value="5" oninput="cropPreview()"></div>
+<div class="field"><label>Trim right — <span id="cropRv">5</span>%</label><input type="range" id="cropR" min="0" max="45" value="5" oninput="cropPreview()"></div>
+<div class="field"><label>Trim top — <span id="cropTv">5</span>%</label><input type="range" id="cropT" min="0" max="45" value="5" oninput="cropPreview()"></div>
+<div class="field"><label>Trim bottom — <span id="cropBv">5</span>%</label><input type="range" id="cropB" min="0" max="45" value="5" oninput="cropPreview()"></div>
+<div class="field"><label>Apply to</label><select id="cropScope"><option value="all">All pages</option><option value="first">First page only</option></select></div>
+</div>
+<div id="cropResult" style="margin-top:14px"></div>
+<button class="btn btn-red" style="width:100%;margin-top:16px;height:52px" onclick="doCrop()">Crop &amp; save →</button>
+</div></div>
+<!-- AdSense: In-tool slot — TO FILL IN your publisher ID (replace ca-pub-XXXXXXXXXXXXXXXX) -->
+<div class="ad-wrap ad-wrap--tool" role="complementary" aria-label="Advertisement">
+<p class="ad-label">Advertisement</p>
+<div class="ad-slot ad-slot--in-tool">
+<ins class="adsbygoogle ad-ins" style="display:block" data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-ad-slot="" data-ad-format="auto" data-full-width-responsive="true"></ins>
+<span class="ad-placeholder">Ad space — responsive banner<br>Add your AdSense publisher ID (<code>ca-pub-XXXXXXXXXXXXXXXX</code>) to show ads here.</span>
+</div>
+</div>
+</section>
+
+<!-- DOCS -->
+<section id="view-docs" class="view"><div class="sub-head"><h1>My Documents</h1><p>Files you create are saved in this browser, so they are still here after a reload. Nothing is uploaded anywhere.</p></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 14px"><input id="docSearch" placeholder="Search by name…" style="flex:1;min-width:200px;height:46px;border:1px solid var(--line);border-radius:999px;padding:0 16px;background:#fff"><select id="docFilter" style="height:46px;border:1px solid var(--line);border-radius:999px;padding:0 12px;background:#fff"><option value="">All types</option><option>Image to PDF</option><option>Merged</option><option>Compressed</option><option>Split</option><option>Organised</option><option>Converted</option><option>Edited</option><option>Redacted</option><option>Cropped</option></select></div>
+<div id="docGrid" class="doc-grid"></div></section>
+
+<!-- RECENT -->
+<section id="view-recent" class="view"><div class="sub-head"><h1>Recent Files</h1><p>Your last 8 jobs, newest first — saved in this browser.</p></div><div id="recentFull" class="file-list"></div></section>
+
+<!-- SETTINGS -->
+<section id="view-settings" class="view"><div class="sub-head"><h1>Settings</h1><p>Saved in this browser and used across all tools.</p></div>
+<div class="card">
+<div class="form-grid"><div class="field"><label>Default page size</label><select id="setSize"><option>A4</option><option>A3</option><option>Letter</option></select></div><div class="field"><label>Default orientation</label><select id="setOrient"><option>Portrait</option><option>Landscape</option></select></div><div class="field"><label>Your name</label><input id="setName" placeholder="Your name" autocomplete="name"></div><div class="field"><label>Email</label><input id="setEmail" placeholder="you@example.com" autocomplete="email"></div></div>
+<h3 style="margin:22px 0 4px;font-size:15px">Cloud import (optional)</h3>
+<p class="kbd" style="line-height:1.6">Google Drive and Dropbox pickers need your own free developer keys — the import buttons use them to open the real picker. Keys are stored only in this browser.</p>
+<div class="form-grid" style="margin-top:10px"><div class="field"><label>Google API key</label><input id="setGKey" placeholder="AIza…"></div><div class="field"><label>Google OAuth client ID</label><input id="setGClient" placeholder="….apps.googleusercontent.com"></div><div class="field"><label>Dropbox app key</label><input id="setDKey" placeholder="Dropbox Chooser app key"></div></div>
+<div class="switch"><span><b>Confirm before delete</b><br><span class="kbd">Ask before permanently deleting a document</span></span><input type="checkbox" id="setConfirm" checked></div>
+<p class="kbd" style="margin-top:14px;line-height:1.7">🔒 Privacy: all processing happens in your browser — files are never uploaded to a server. Your documents and settings are stored locally in this browser (IndexedDB / local storage) and can be deleted any time from My Documents.</p>
+<button class="btn btn-primary" style="width:100%;margin-top:10px" onclick="saveSettings()">Save settings</button>
+</div></section>
+
+</div></main>
+<footer><div class="f-in">
+<div class="f-cols">
+<div><h4 data-i18n="fOrganize">ORGANIZE PDF</h4><div id="fColOrg"></div></div>
+<div><h4 data-i18n="fOptimize">OPTIMIZE PDF</h4><div id="fColOpt"></div></div>
+<div><h4 data-i18n="fTo">CONVERT TO PDF</h4><div id="fColTo"></div></div>
+<div><h4 data-i18n="fFrom">CONVERT FROM PDF</h4><div id="fColFrom"></div></div>
+<div><h4 data-i18n="fEdit">EDIT &amp; SIGN</h4><div id="fColEdit"></div></div>
+<div><h4>SMART PDF</h4>
+<button onclick="openTool('docs')">My Documents</button>
+<button onclick="openTool('recent')">Recent Files</button>
+<button onclick="openTool('settings')">Settings</button>
+<button onclick="infoModal('about')">About</button>
+<button onclick="infoModal('privacy')">Privacy Policy</button>
+<button onclick="infoModal('terms')">Terms of Service</button>
+<button onclick="infoModal('pricing')">Pricing</button>
+<button onclick="infoModal('desktop')">Desktop app</button>
+<button onclick="infoModal('mobile')">Mobile app</button>
+</div>
+</div>
+<div class="f-bottom">
+<span>© Smart PDF 2026 - Your PDF Editor</span>
+<span style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+<button class="btn btn-ghost" style="min-height:40px" onclick="infoModal('help')">Help &amp; FAQ</button>
+<button class="btn btn-ghost" style="min-height:40px" onclick="infoModal('about')">About</button>
+<button class="btn btn-ghost" style="min-height:40px" onclick="infoModal('privacy')">Privacy Policy</button>
+<button class="btn btn-ghost" style="min-height:40px" onclick="infoModal('terms')">Terms of Service</button>
+<select id="langSel" onchange="setLang(this.value)" aria-label="Language"><option value="en">English</option><option value="es">Español</option><option value="hi">हिन्दी</option><option value="de">Deutsch</option><option value="fr">Français</option></select>
+</span>
+</div>
+</div></footer>
+
+<div id="toast" class="toast"></div>
+<div id="modal" class="modal"><div class="modal-box" id="modalBox"><h3 id="modalTitle">Confirm</h3><div class="mbody" id="modalText"></div><input id="modalInput" style="display:none;width:100%;height:46px;border:1px solid var(--line);border-radius:12px;padding:0 12px;margin:12px 0"><div style="display:flex;gap:8px"><button class="btn btn-ghost" style="flex:1" onclick="closeModal()">Cancel</button><button class="btn btn-red" style="flex:1" id="modalOk">Confirm</button></div></div></div>
+
+<script>
+if(window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+const PDFLibRef=window.PDFLib||{PDFDocument:null,degrees:(n)=>n,rgb:()=>({}),StandardFonts:{Helvetica:'Helvetica',HelveticaBold:'HelveticaBold',TimesRomanItalic:'TimesRomanItalic'}};
+const {PDFDocument,degrees,rgb,StandardFonts}=PDFLibRef;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',3400)}
+function fmt(b){return b>1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round(b/1024))+' KB'}
+
+/* ---------- GOOGLE ADSENSE — OWNER TO FILL IN ----------
+   Replace the placeholder below with your own AdSense publisher ID
+   (looks like ca-pub-1234567890123456), and replace every other
+   ca-pub-XXXXXXXXXXXXXXXX in this file the same way.
+   While the placeholder is in place, ad slots show a small grey
+   placeholder box — no error, no broken layout, nothing is loaded. */
+const ADSENSE_PUBLISHER_ID='ca-pub-XXXXXXXXXXXXXXXX'; // ← TO FILL IN: your AdSense publisher ID
+function initAds(){if(!ADSENSE_PUBLISHER_ID||ADSENSE_PUBLISHER_ID.indexOf('XXXX')>-1)return;document.querySelectorAll('ins.adsbygoogle').forEach(ins=>{ins.setAttribute('data-ad-client',ADSENSE_PUBLISHER_ID)});document.body.classList.add('ads-live');const s=document.createElement('script');s.async=true;s.crossOrigin='anonymous';s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+encodeURIComponent(ADSENSE_PUBLISHER_ID);s.onload=()=>{document.querySelectorAll('ins.adsbygoogle').forEach(()=>{try{(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch(e){}})};document.head.appendChild(s)}
+document.addEventListener('DOMContentLoaded',initAds);
+
+/* ---------- I18N (chrome strings) ---------- */
+const I18N={en:{heroTitle:'All the PDF tools you need, in one place',heroSub:'Merge, split, compress, convert, edit and secure your PDFs — right in your browser, with no uploads and no sign-up.',cAll:'All',cOrg:'Organize',cOpt:'Optimize',cTo:'Convert to PDF',cFrom:'Convert from PDF',cEdit:'Edit & Sign',cSec:'Security',fOrganize:'ORGANIZE PDF',fOptimize:'OPTIMIZE PDF',fTo:'CONVERT TO PDF',fFrom:'CONVERT FROM PDF',fEdit:'EDIT & SIGN'},
+es:{heroTitle:'Todas las herramientas PDF que necesitas, en un solo lugar',heroSub:'Une, divide, comprime, convierte, edita y protege tus PDF, directamente en tu navegador, sin subidas ni registro.',cAll:'Todo',cOrg:'Organizar',cOpt:'Optimizar',cTo:'Convertir a PDF',cFrom:'Convertir desde PDF',cEdit:'Editar y firmar',cSec:'Seguridad',fOrganize:'ORGANIZAR PDF',fOptimize:'OPTIMIZAR PDF',fTo:'CONVERTIR A PDF',fFrom:'CONVERTIR DESDE PDF',fEdit:'EDITAR Y FIRMAR'},
+hi:{heroTitle:'सभी PDF टूल जो आपको चाहिए, एक ही जगह',heroSub:'अपने PDF को मर्ज, स्प्लिट, कंप्रेस, कन्वर्ट, एडिट और सुरक्षित करें — सीधे अपने ब्राउज़र में, बिना अपलोड और बिना साइन-अप।',cAll:'सभी',cOrg:'व्यवस्थित',cOpt:'ऑप्टिमाइज़',cTo:'PDF में बदलें',cFrom:'PDF से बदलें',cEdit:'एडिट और साइन',cSec:'सुरक्षा',fOrganize:'PDF व्यवस्थित करें',fOptimize:'PDF ऑप्टिमाइज़ करें',fTo:'PDF में बदलें',fFrom:'PDF से बदलें',fEdit:'एडिट और साइन'},
+de:{heroTitle:'Alle PDF-Tools, die du brauchst, an einem Ort',heroSub:'PDFs zusammenführen, teilen, komprimieren, konvertieren, bearbeiten und sichern — direkt im Browser, ohne Upload und ohne Registrierung.',cAll:'Alle',cOrg:'Organisieren',cOpt:'Optimieren',cTo:'In PDF umwandeln',cFrom:'Aus PDF umwandeln',cEdit:'Bearbeiten & Signieren',cSec:'Sicherheit',fOrganize:'PDF ORGANISIEREN',fOptimize:'PDF OPTIMIEREN',fTo:'IN PDF UMWANDELN',fFrom:'AUS PDF UMWANDELN',fEdit:'BEARBEITEN & SIGNIEREN'},
+fr:{heroTitle:'Tous les outils PDF dont vous avez besoin, au même endroit',heroSub:'Fusionnez, divisez, compressez, convertissez, modifiez et sécurisez vos PDF, directement dans votre navigateur, sans envoi ni inscription.',cAll:'Tout',cOrg:'Organiser',cOpt:'Optimiser',cTo:'Convertir en PDF',cFrom:'Convertir depuis PDF',cEdit:'Modifier et signer',cSec:'Sécurité',fOrganize:'ORGANISER PDF',fOptimize:'OPTIMISER PDF',fTo:'CONVERTIR EN PDF',fFrom:'CONVERTIR DEPUIS PDF',fEdit:'MODIFIER ET SIGNER'}};
+let curLang='en';
+function applyLang(){const d=I18N[curLang]||I18N.en;document.querySelectorAll('[data-i18n]').forEach(el=>{const k=el.getAttribute('data-i18n');if(d[k])el.textContent=d[k]});buildHome()}
+function setLang(l){curLang=l;settings.lang=l;persistSettings();applyLang();toast(l==='en'?'Language: English':'Language updated ✓')}
+
+/* ---------- TOOL CATALOGUE ---------- */
+const SECTIONS=[
+{title:'ORGANIZE PDF',items:[
+{id:'merge',label:'Merge PDF',ico:'⤡',cls:'c-org'},
+{id:'split',label:'Split PDF',ico:'⤢',cls:'c-org'},
+{id:'remove-pages',label:'Remove pages',ico:'✕',cls:'c-org'},
+{id:'extract-pages',label:'Extract pages',ico:'➜',cls:'c-org'},
+{id:'organize',label:'Organize PDF',ico:'⇅',cls:'c-org'},
+{id:'crop',label:'Crop PDF',ico:'⌗',cls:'c-org'},
+{id:'scan',label:'Scan to PDF',ico:'▣',cls:'c-org'}]},
+{title:'OPTIMIZE PDF',items:[
+{id:'compress',label:'Compress PDF',ico:'⤢',cls:'c-opt'},
+{id:'repair',label:'Repair PDF',ico:'✚',cls:'c-opt'},
+{id:'ocr',label:'OCR PDF',ico:'OCR',cls:'c-opt'}]},
+{title:'CONVERT TO PDF',items:[
+{id:'jpg-to-pdf',label:'JPG to PDF',ico:'▣',cls:'c-jpg'},
+{id:'word-to-pdf',label:'WORD to PDF',ico:'W',cls:'c-word'},
+{id:'ppt-to-pdf',label:'POWERPOINT to PDF',ico:'P',cls:'c-ppt'},
+{id:'excel-to-pdf',label:'EXCEL to PDF',ico:'X',cls:'c-xls'},
+{id:'html-to-pdf',label:'HTML to PDF',ico:'◎',cls:'c-html'}]},
+{title:'CONVERT FROM PDF',items:[
+{id:'pdf-to-jpg',label:'PDF to JPG',ico:'▣',cls:'c-jpg'},
+{id:'pdf-to-word',label:'PDF to WORD',ico:'W',cls:'c-word'},
+{id:'pdf-to-ppt',label:'PDF to POWERPOINT',ico:'P',cls:'c-ppt'},
+{id:'pdf-to-excel',label:'PDF to EXCEL',ico:'X',cls:'c-xls'},
+{id:'pdf-to-html',label:'PDF to HTML',ico:'◎',cls:'c-html'},
+{id:'pdf-to-pdfa',label:'PDF to PDF/A',ico:'A',cls:'c-from'}]},
+{title:'EDIT & SIGN',items:[
+{id:'edit-pdf',label:'Edit PDF',ico:'✎',cls:'c-edit'},
+{id:'watermark',label:'Watermark PDF',ico:'◍',cls:'c-edit'},
+{id:'rotate',label:'Rotate PDF',ico:'⟳',cls:'c-edit'},
+{id:'page-numbers',label:'Page Numbers',ico:'#',cls:'c-edit'},
+{id:'sign-pdf',label:'Sign PDF',ico:'✍',cls:'c-edit'},
+{id:'redact',label:'Redact PDF',ico:'▬',cls:'c-edit'},
+{id:'compare',label:'Compare PDF',ico:'⧉',cls:'c-edit'}]},
+{title:'SECURITY',items:[
+{id:'unlock',label:'Unlock PDF',ico:'🔓',cls:'c-sec'},
+{id:'protect',label:'Protect PDF',ico:'🔒',cls:'c-sec'}]}];
+function fileIco(L){return `<path d="M7 3.5h7.5l4 4V20a1 1 0 0 1-1 1h-10a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1z" fill="rgba(255,255,255,.22)" stroke="none"/><text x="12.3" y="17.2" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff" stroke="none" font-family="Arial,sans-serif">${L}</text>`}
+const IC={
+merge:'<path d="M5 4v4a6 6 0 0 0 6 6h7"/><path d="M14.5 10.5 18 14l-3.5 3.5"/><path d="M19 4v4a6 6 0 0 1-1.4 3.9"/>',
+split:'<circle cx="6" cy="6" r="2.6"/><circle cx="6" cy="18" r="2.6"/><path d="M8.3 7.9 20 19M8.3 16.1 20 5"/>',
+compress:'<path d="M4 9.5 9.5 4M4 4h5.5v5.5M20 9.5 14.5 4M20 4h-5.5v5.5M4 14.5 9.5 20M4 20h5.5v-5.5M20 14.5 14.5 20M20 20h-5.5v-5.5"/>',
+organize:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+remove:'<path d="M7 3h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M10 11l5 5M15 11l-5 5"/>',
+extract:'<path d="M7 3h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M12 17v-6M9.4 13.4 12 10.8l2.6 2.6"/>',
+scan:'<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/>',
+repair:'<path d="M15.2 4.2a5 5 0 0 0-4.7 6.2L4 16.9V20h3.1l6.5-6.5a5 5 0 0 0 6.2-4.7l-2.8 2.8-2.2-.6-.6-2.2 2.8-2.8a5 5 0 0 0-1.8-1.8z" fill="#fff" stroke="none"/>',
+ocr:'<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 9.5h8M8 13h5.5"/>',
+image:'<rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.5" fill="#fff" stroke="none"/><path d="M4 17.5 9.5 12l3 3 2.5-2.5 5 5"/>',
+imageOut:'<rect x="3.5" y="6.5" width="15" height="13" rx="2"/><circle cx="8.6" cy="11" r="1.4" fill="#fff" stroke="none"/><path d="M4.5 17.5 9 13l2.6 2.6L14 13.2l4.5 4.3"/><path d="M14.5 3.5H20V9M19.2 4.3 13.8 9.7"/>',
+html:'<path d="M8 7 4 12l4 5M16 7l4 5-4 5"/>',
+edit:'<path d="M4 20l1.2-4.2L16.7 4.3a2.1 2.1 0 0 1 3 3L8.2 18.8z"/><path d="M14.7 6.3l3 3"/>',
+drop:'<path d="M12 3.5s6 6.7 6 11a6 6 0 0 1-12 0c0-4.3 6-11 6-11z" fill="#fff" stroke="none"/>',
+rotate:'<path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20.2 2.8v4.2h-4.2"/>',
+numbers:'<path d="M10 4 8 20M16 4l-2 16M4.5 9h16M3.5 15h16"/>',
+lock:'<rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8.5 10.5V7a3.5 3.5 0 0 1 7 0v3.5"/><circle cx="12" cy="15.2" r="1.6" fill="#fff" stroke="none"/>',
+unlock:'<rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8.5 10.5V7a3.5 3.5 0 0 1 6.8-1.3"/><circle cx="12" cy="15.2" r="1.6" fill="#fff" stroke="none"/>',
+sign:'<path d="M3 16.5c2.8-5.8 4.8-8.8 6.2-8.8S10.8 11.8 12.3 11.8 15 6 17 6c1.6 0 1.9 2.4.6 4.4C16.2 12.6 14 16.5 11 16.5H5"/><path d="M4 20.5h16"/>',
+crop:'<path d="M6 2.5v14a1 1 0 0 0 1 1h14M2.5 6h14a1 1 0 0 1 1 1v14"/>',
+redact:'<rect x="3" y="9" width="18" height="6.5" rx="1" fill="#fff" stroke="none"/><path d="M6 4.5h12M6 19.5h8"/>',
+compare:'<rect x="3" y="4" width="8" height="16" rx="1.5"/><rect x="13" y="4" width="8" height="16" rx="1.5"/>'};
+const HOME_TOOLS=[
+{id:'merge',name:'Merge PDF',desc:'Combine multiple PDFs into a single document.',cat:'organize',color:'#F0563C',icon:IC.merge},
+{id:'split',name:'Split PDF',desc:'Separate one PDF into multiple files.',cat:'organize',color:'#F0563C',icon:IC.split},
+{id:'compress',name:'Compress PDF',desc:'Really shrink your PDF for easy sharing.',cat:'optimize',color:'#5FA832',icon:IC.compress},
+{id:'pdf-to-jpg',name:'PDF to JPG',desc:'Turn each PDF page into a JPG image.',cat:'from',color:'#E8A90C',icon:IC.imageOut},
+{id:'jpg-to-pdf',name:'JPG to PDF',desc:'Convert JPG images to a PDF in seconds.',cat:'to',color:'#F5B921',icon:IC.image},
+{id:'pdf-to-word',name:'PDF to WORD',desc:'Convert PDFs into editable Word documents.',cat:'from',color:'#2B579A',icon:fileIco('W')},
+{id:'word-to-pdf',name:'WORD to PDF',desc:'Turn Word documents into PDFs.',cat:'to',color:'#2B579A',icon:fileIco('W'),tag:'Text & tables'},
+{id:'pdf-to-ppt',name:'PDF to PowerPoint',desc:'Convert PDFs into editable presentations.',cat:'from',color:'#D24726',icon:fileIco('P')},
+{id:'ppt-to-pdf',name:'PowerPoint to PDF',desc:'Turn presentations into easy-to-share PDFs.',cat:'to',color:'#D24726',icon:fileIco('P'),tag:'Text layout'},
+{id:'pdf-to-excel',name:'PDF to Excel',desc:'Convert PDF tables into Excel spreadsheets.',cat:'from',color:'#217346',icon:fileIco('X')},
+{id:'excel-to-pdf',name:'Excel to PDF',desc:'Turn spreadsheets into PDF documents.',cat:'to',color:'#217346',icon:fileIco('X')},
+{id:'pdf-to-html',name:'PDF to HTML',desc:'Convert PDF pages into a web page.',cat:'from',color:'#F59E0B',icon:IC.html},
+{id:'html-to-pdf',name:'HTML to PDF',desc:'Convert webpages and HTML files to PDF.',cat:'to',color:'#F59E0B',icon:IC.html},
+{id:'pdf-to-pdfa',name:'PDF to PDF/A',desc:'Convert to the PDF/A archival standard.',cat:'from',color:'#7C6BD9',icon:fileIco('A')},
+{id:'edit-pdf',name:'Edit PDF',desc:'Add text, images, shapes and highlights.',cat:'edit',color:'#7C6BD9',icon:IC.edit},
+{id:'organize',name:'Organize PDF',desc:'Reorder, rotate and tidy your PDF pages.',cat:'organize',color:'#F0563C',icon:IC.organize},
+{id:'remove-pages',name:'Remove pages',desc:'Delete the pages you don\u2019t need.',cat:'organize',color:'#F0563C',icon:IC.remove},
+{id:'extract-pages',name:'Extract pages',desc:'Pull selected pages into a new PDF.',cat:'organize',color:'#F0563C',icon:IC.extract},
+{id:'crop',name:'Crop PDF',desc:'Trim the margins of your PDF pages.',cat:'organize',color:'#F0563C',icon:IC.crop},
+{id:'scan',name:'Scan to PDF',desc:'Scan with your camera into one clean PDF.',cat:'organize',color:'#F0563C',icon:IC.scan},
+{id:'repair',name:'Repair PDF',desc:'Recover data from a damaged PDF.',cat:'optimize',color:'#5FA832',icon:IC.repair},
+{id:'ocr',name:'OCR PDF',desc:'Make scanned PDFs searchable and selectable.',cat:'optimize',color:'#5FA832',icon:IC.ocr},
+{id:'watermark',name:'Watermark PDF',desc:'Stamp text or an image across your pages.',cat:'edit',color:'#4A90D9',icon:IC.drop},
+{id:'rotate',name:'Rotate PDF',desc:'Rotate pages and save them straight.',cat:'edit',color:'#4A90D9',icon:IC.rotate},
+{id:'unlock',name:'Unlock PDF',desc:'Remove a password you know from a PDF.',cat:'security',color:'#607D8B',icon:IC.unlock},
+{id:'protect',name:'Protect PDF',desc:'Encrypt a PDF with a password (AES-256).',cat:'security',color:'#607D8B',icon:IC.lock},
+{id:'sign-pdf',name:'Sign PDF',desc:'Draw, upload or type your signature.',cat:'edit',color:'#AD1457',icon:IC.sign},
+{id:'redact',name:'Redact PDF',desc:'Permanently black out sensitive content.',cat:'edit',color:'#37474F',icon:IC.redact},
+{id:'compare',name:'Compare PDF',desc:'See what changed between two PDFs.',cat:'edit',color:'#00897B',icon:IC.compare},
+{id:'page-numbers',name:'Page Numbers',desc:'Add page numbers in any format and position.',cat:'edit',color:'#4A90D9',icon:IC.numbers}];
+const HOME_CATS=[['all','cAll'],['organize','cOrg'],['optimize','cOpt'],['to','cTo'],['from','cFrom'],['edit','cEdit'],['security','cSec']];
+let homeCat='all';
+function icoSvg(inner){return `<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`}
+function buildHome(){const d=I18N[curLang]||I18N.en;$('homeFilters').innerHTML=HOME_CATS.map(c=>`<button class="chip ${homeCat===c[0]?'on':''}" onclick="homeCat='${c[0]}';buildHome()">${d[c[1]]}</button>`).join('');
+$('homeGrid').innerHTML=HOME_TOOLS.filter(t=>homeCat==='all'||t.cat===homeCat).map(t=>`<button class="tool-card" onclick="openTool('${t.id}')"><span class="tool-ico" style="background:${t.color}">${icoSvg(t.icon)}</span><h3>${t.name}</h3><p>${t.desc}</p>${t.tag?`<span class="tag">${t.tag}</span>`:''}</button>`).join('')}
+function buildFooterCols(){const map={fColOrg:'ORGANIZE PDF',fColOpt:'OPTIMIZE PDF',fColTo:'CONVERT TO PDF',fColFrom:'CONVERT FROM PDF',fColEdit:'EDIT & SIGN'};for(const el in map){const s=SECTIONS.find(x=>x.title===map[el]);$(el).innerHTML=s.items.map(i=>`<button onclick="openTool('${i.id}')">${i.label}</button>`).join('')}$('fColEdit').innerHTML+=SECTIONS.find(x=>x.title==='SECURITY').items.map(i=>`<button onclick="openTool('${i.id}')">${i.label}</button>`).join('')}
+let currentTool='home',toolFile=null;
+function buildDrawer(){$('drawerSections').innerHTML=SECTIONS.map(s=>`<h3>${s.title}</h3>`+s.items.map(i=>`<button class="drawer-item ${i.id===currentTool?'active':''}" data-tool="${i.id}" onclick="openTool('${i.id}')"><span class="d-ico ${i.cls}">${i.ico}</span>${i.label}</button>`).join('')).join('');
+$('appsGrid').innerHTML=HOME_TOOLS.map(t=>`<button onclick="openTool('${t.id}')"><span class="tool-ico" style="background:${t.color}">${icoSvg(t.icon)}</span>${t.name}</button>`).join('')}
+function openDrawer(){$('drawer').classList.add('open');$('backdrop').classList.add('open')}
+function closeDrawer(){$('drawer').classList.remove('open');$('backdrop').classList.remove('open')}
+function toggleApps(e){e.stopPropagation();$('appsPanel').classList.toggle('open')}
+document.addEventListener('click',e=>{const p=$('appsPanel');if(p.classList.contains('open')&&!p.contains(e.target))p.classList.remove('open')});
+function showView(v){document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));$('view-'+v).classList.add('active');window.scrollTo({top:0,behavior:'smooth'});if(v==='docs')renderDocs();if(v==='recent')renderRecent()}
+
+/* ---------- MODALS / INFO ---------- */
+let modalCb=null,modalCancelCb=null;
+function openModal(title,html,cb,showInput,val,cancelCb){$('modalTitle').textContent=title;$('modalText').innerHTML=html;const i=$('modalInput');i.style.display=showInput?'block':'none';i.value=val||'';modalCb=cb||null;modalCancelCb=cancelCb||null;$('modalOk').textContent=cb?'Confirm':'OK';const box=$('modalBox');if(box)box.classList.toggle('modal-box--legal',['Privacy Policy','Terms of Service','About Smart PDF'].indexOf(title)>-1);$('modal').classList.add('open')}
+function closeModal(){$('modal').classList.remove('open');const box=$('modalBox');if(box)box.classList.remove('modal-box--legal');if(modalCancelCb){const c=modalCancelCb;modalCancelCb=null;c()}}
+$('modalOk').onclick=()=>{const v=$('modalInput').value;const cb=modalCb;modalCb=null;modalCancelCb=null;$('modal').classList.remove('open');const box=$('modalBox');if(box)box.classList.remove('modal-box--legal');if(cb)cb(v)};
+function infoModal(kind){const T={
+pricing:['Pricing','<b>Every tool on this page is free.</b><br><br>All 30 tools run entirely in your browser — no account, no uploads, no file-size tiers. Files you create are stored only in this browser (My Documents) and you can delete them at any time.'],
+desktop:['Desktop app','Smart PDF runs in any modern browser, so there is nothing to install.<br><br>On a computer, open this page in Chrome or Edge and choose <b>“Install Smart PDF”</b> (or <i>Menu → Save and share → Install page as app</i>) to pin it like a desktop app. The separate AppSheet companion app can also be opened from the link shared with you.'],
+mobile:['Mobile app','On your phone, open this page in Chrome and tap <b>Menu → Add to Home screen</b> — Smart PDF then opens full-screen like an app, and Scan to PDF uses your camera.<br><br>The AppSheet companion app (Smart PDF) can also be installed from its install link.'],
+help:['Help & FAQ','<b>Are my files uploaded?</b><br>No. Every tool runs in your browser; files never leave your device.<br><br><b>Where are my results?</b><br>In My Documents, stored in this browser so they survive a reload. Use Open to download a copy.<br><br><b>Why does Google Drive / Dropbox ask for a key?</b><br>Their pickers require your own free developer key. Add it once in Settings and the import buttons open the real picker.<br><br><b>A conversion looks plain.</b><br>Office conversions keep the text, tables and slide content; complex styling (fonts, animations, exact layout) is simplified. Cards say “Text layout” where that applies.<br><br><b>OCR is slow the first time.</b><br>The recognition engine and language data download once, then run on your device.'],
+privacy:['Privacy Policy','<p class="legal-date">Last updated: 27 November 2026</p><h4>1. Your files stay on your device</h4><p>Smart PDF processes PDFs and documents <b>entirely in your browser</b> using JavaScript libraries that run on your device. <b>We do not upload your files to a server</b> — Smart PDF has no server that receives, stores or reads your documents. When you close or leave the page, nothing about your files is kept by us.</p><h4>2. Data stored in your browser</h4><p>Documents you create are saved in your browser\u2019s IndexedDB (under My Documents) and your preferences in local storage, <b>on your device only</b>, so they are still there after a reload. Deleting a document in My Documents removes it permanently. You can clear this data at any time from My Documents or your browser settings.</p><h4>3. Advertising — Google AdSense cookies</h4><p>Smart PDF is free and is supported by advertising served by <b>Google AdSense</b>. Google and its partners may use cookies and similar technologies (including the DoubleClick cookie) to:</p><ul><li>serve ads on this site;</li><li>personalise ads based on your visits to this and other websites;</li><li>measure ad performance and prevent fraud.</li></ul><p>Third-party vendors, including Google, use cookies to serve ads based on your prior visits to this website or other websites. You can learn how Google uses data from sites that use its services at <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">policies.google.com/technologies/partner-sites</a>.</p><h4>4. How to opt out of personalised ads</h4><ul><li><b>Google Ads Settings:</b> visit <a href="https://adssettings.google.com" target="_blank" rel="noopener">adssettings.google.com</a> and turn off Ad personalisation.</li><li><b>Industry opt-out:</b> visit <a href="https://www.aboutads.info/choices" target="_blank" rel="noopener">aboutads.info/choices</a> (US) or <a href="https://www.youronlinechoices.com" target="_blank" rel="noopener">youronlinechoices.com</a> (Europe) to opt out of personalised advertising from participating companies.</li><li><b>Browser settings:</b> you can block or delete cookies in your browser settings. The tools on this page will still work if you block advertising cookies.</li></ul><h4>5. Cloud import (optional)</h4><p>If you add your own Google Drive or Dropbox keys in Settings and use a cloud import button, your browser talks <b>directly</b> to Google or Dropbox under your own account. Smart PDF never sees or stores those files or keys anywhere except in your own browser.</p><h4>6. Children</h4><p>Smart PDF is a general-purpose document tool and is not directed at children under 13.</p><h4>7. Changes to this policy</h4><p>If this policy changes, the updated version will be posted on this page with a new \u201cLast updated\u201d date.</p>'],
+terms:['Terms of Service','<p class="legal-date">Last updated: 27 November 2026</p><h4>1. The service</h4><p>Smart PDF provides 30 free online PDF tools that run in your browser. The service is provided <b>free of charge</b>, with no account or sign-up, and is supported by advertising. There is no paid tier, paywall or premium lock.</p><h4>2. Acceptable use</h4><p>Use Smart PDF only with documents you own or have the right to modify. In particular, only unlock, repair, redact or copy documents you are authorised to work with. Do not use the service for any unlawful purpose.</p><h4>3. Your files and passwords</h4><p>All processing happens on your device. Passwords you type are used only on your device to open or encrypt the file you selected, and are never stored or sent anywhere. Always keep your original files — outputs are new copies, and conversions of complex documents may simplify formatting, fonts or layout.</p><h4>4. Advertising</h4><p>Pages may display ads served by Google AdSense. Ads are labelled \u201cAdvertisement\u201d. We are not responsible for the content of third-party ads or the websites they link to.</p><h4>5. Availability and liability</h4><p>Smart PDF is provided \u201cas is\u201d and \u201cas available\u201d, without warranties of any kind. We may change, suspend or discontinue any tool at any time. To the fullest extent permitted by law, we are not liable for any loss of files, data or profits arising from use of the service — please keep backups of important documents.</p><h4>6. Changes to these terms</h4><p>If these terms change, the updated version will be posted on this page with a new \u201cLast updated\u201d date. Continuing to use Smart PDF after a change means you accept the updated terms.</p>'],
+about:['About Smart PDF','<h4>What is Smart PDF?</h4><p>Smart PDF is a free online PDF toolkit with <b>30 tools</b> for everyday document work — all in one place, with no sign-up and nothing to install.</p><h4>What you can do</h4><ul><li><b>Organize:</b> merge, split, extract pages, organize, remove pages and rotate PDFs.</li><li><b>Optimize:</b> compress, repair and OCR scanned PDFs so they become searchable.</li><li><b>Convert to PDF:</b> JPG, Word, PowerPoint, Excel, HTML and scans to PDF.</li><li><b>Convert from PDF:</b> PDF to JPG, Word, PowerPoint, Excel, HTML and PDF/A.</li><li><b>Edit &amp; sign:</b> edit, watermark, sign, page numbers and crop.</li><li><b>Security:</b> unlock, protect, redact and compare PDFs.</li></ul><h4>Private by design</h4><p>Every tool runs <b>entirely in your browser</b>. Your files are never uploaded to a server, so your documents stay on your device — see the Privacy Policy for details.</p><h4>Free, supported by ads</h4><p>Smart PDF is free for everyone, with no paywall and no premium lock. The site is supported by clearly labelled advertising (Google AdSense), which keeps all 30 tools free to use.</p>']
+};
+const t=T[kind];if(t)openModal(t[0],t[1],null)}
+
+/* ---------- GENERIC TOOL CONFIGS ---------- */
+const OCR_LANGS=[['eng','English'],['hin','Hindi (हिन्दी)'],['urd','Urdu (اردو)'],['ara','Arabic'],['ben','Bengali'],['tam','Tamil'],['tel','Telugu'],['spa','Spanish'],['fra','French'],['deu','German'],['ita','Italian'],['por','Portuguese'],['rus','Russian'],['chi_sim','Chinese (Simplified)'],['jpn','Japanese'],['kor','Korean']];
+const GENERIC={
+'scan':{title:'Scan to PDF',sub:'Use your camera or photos and turn them into one clean PDF.',accept:'image/*',btn:'Scan / select images',action:'Create PDF →',note:'On mobile this opens your camera. The photos then open in JPG to PDF, where you can reorder, rotate and convert them.',goto:'jpg-to-pdf'},
+'repair':{title:'Repair PDF',sub:'Recover data from a corrupt PDF and rebuild a working copy.',accept:'application/pdf',btn:'Select PDF file',action:'Repair PDF →',note:'Repair tries three passes in your browser: a strict rebuild, a tolerant rebuild that skips broken objects, and — if the structure is beyond repair — a visual rebuild from rendered pages.'},
+'ocr':{title:'OCR PDF',sub:'Recognise the text in a scanned PDF and add a real, searchable text layer.',accept:'application/pdf',btn:'Select PDF file',action:'Run OCR →',note:'Real OCR runs on your device (Tesseract). The first run downloads the engine and language data (a few MB). Recognised words are placed invisibly over each page at the right position, so the PDF becomes searchable and copyable. Large scans can take a while.',opts:()=>`<div class="form-grid"><div class="field"><label>Text language</label><select id="ocrLang">${OCR_LANGS.map(l=>`<option value="${l[0]}">${l[1]}</option>`).join('')}</select></div><div class="field"><label>Pages</label><select id="ocrScope"><option value="all">All pages</option><option value="first">First page only (quick test)</option></select></div></div>`},
+'word-to-pdf':{title:'WORD to PDF',sub:'Convert a Word document (.docx) to PDF with its text and tables.',accept:'.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document',btn:'Select WORD file',action:'Convert to PDF →',note:'The document content is extracted in your browser (headings, paragraphs, lists and tables) and laid out into a clean PDF. Fonts and exact page layout are simplified. Old binary .doc files are not supported — save as .docx first.'},
+'ppt-to-pdf':{title:'POWERPOINT to PDF',sub:'Convert a presentation (.pptx) to a PDF, one page per slide.',accept:'.pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation',btn:'Select POWERPOINT file',action:'Convert to PDF →',note:'Slide text is extracted in your browser and laid out one slide per page. Images, animations and exact slide design are simplified. Old binary .ppt files are not supported — save as .pptx first.'},
+'excel-to-pdf':{title:'EXCEL to PDF',sub:'Convert spreadsheets (.xlsx, .xls, .csv) to PDF tables.',accept:'.xls,.xlsx,.csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv',btn:'Select EXCEL file',action:'Convert to PDF →',note:'Every sheet becomes a table in the PDF, in your browser. Very wide sheets are shrunk to fit the page width.'},
+'html-to-pdf':{title:'HTML to PDF',sub:'Convert webpages and HTML files to PDF documents.',accept:'.html,.htm,text/html',btn:'Select HTML file',action:'Convert to PDF →',note:'The HTML file\u2019s text is extracted and laid out into a clean, paginated PDF in your browser.'},
+'pdf-to-jpg':{title:'PDF to JPG',sub:'Convert each PDF page into a high-quality JPG image.',accept:'application/pdf',btn:'Select PDF file',action:'Convert to JPG →',note:'Runs fully in your browser — every page is rendered and offered as a JPG download.'},
+'pdf-to-word':{title:'PDF to WORD',sub:'Convert PDFs to a real, editable Word document (.docx).',accept:'application/pdf',btn:'Select PDF file',action:'Convert to WORD →',note:'The text layer is extracted line by line and rebuilt as a genuine .docx you can open in Word or Google Docs. Scanned PDFs have no text layer — run OCR first. Complex multi-column layouts are simplified to reading order.'},
+'pdf-to-ppt':{title:'PDF to PowerPoint',sub:'Convert PDFs into a real PowerPoint file (.pptx), one slide per page.',accept:'application/pdf',btn:'Select PDF file',action:'Convert to PowerPoint →',note:'Each page becomes a slide with its text in an editable text box, in a genuine .pptx file. Scanned PDFs produce slides with little or no text — run OCR first.'},
+'pdf-to-excel':{title:'PDF to Excel',sub:'Convert PDF tables into a real Excel spreadsheet (.xlsx).',accept:'application/pdf',btn:'Select PDF file',action:'Convert to Excel →',note:'Rows and columns are detected from the position of the text on each page and written to a genuine .xlsx. Borderless or irregular tables may need small fixes in Excel.'},
+'pdf-to-html':{title:'PDF to HTML',sub:'Convert PDF pages into a clean HTML web page.',accept:'application/pdf',btn:'Select PDF file',action:'Convert to HTML →',note:'Runs fully in your browser: the text of each page is laid out into a single HTML file you can open in any browser or publish.'},
+'pdf-to-pdfa':{title:'PDF to PDF/A',sub:'Convert a PDF to the PDF/A archival standard.',accept:'application/pdf',btn:'Select PDF file',action:'Convert to PDF/A →',note:'Adds the PDF/A output intent (sRGB) and XMP identification metadata and sets the right PDF version, in your browser. Full compliance also needs all fonts embedded — validate important archives with veraPDF.',opts:()=>`<div class="form-grid"><div class="field"><label>Conformance level</label><select id="pdfaConf"><option value="1B">PDF/A-1b</option><option value="2B" selected>PDF/A-2b</option><option value="3B">PDF/A-3b</option></select></div></div>`},
+'watermark':{title:'Watermark PDF',sub:'Stamp text or an image across your PDF pages.',accept:'application/pdf',btn:'Select PDF file',action:'Add watermark →',textLabel:'Watermark text',textDefault:'CONFIDENTIAL',note:'The watermark is drawn onto every page and saved as a new PDF — your original file stays unchanged.',opts:()=>`<div class="seg" style="margin-bottom:12px"><button class="on" data-wmmode="text" onclick="pickWmMode(this)">Text watermark</button><button data-wmmode="image" onclick="pickWmMode(this)">Image watermark</button></div><div class="field" id="wmImgWrap" style="display:none"><label>Watermark image (PNG/JPG)</label><input id="wmFile" type="file" accept="image/*" onchange="wmFilePicked(this)"></div><div class="form-grid" style="margin-top:12px"><div class="field"><label>Position</label><select id="wmPos"><option value="diagonal">Diagonal centre</option><option value="center">Centre</option><option value="tl">Top left</option><option value="tr">Top right</option><option value="bl">Bottom left</option><option value="br">Bottom right</option><option value="tile">Tiled across page</option></select></div><div class="field"><label>Opacity — <span id="wmOpVal">40</span>%</label><input type="range" id="wmOpacity" min="5" max="100" value="40" oninput="document.getElementById('wmOpVal').textContent=this.value"></div></div>`},
+'sign-pdf':{title:'Sign PDF',sub:'Draw your signature, upload a signature image, or type your name — then place it on the PDF.',accept:'application/pdf',btn:'Select PDF file',action:'Sign & save →',note:'Your signature is embedded as a transparent image on the chosen page. Nothing is uploaded — the signature never leaves your device.',opts:()=>`<div class="seg" style="margin-bottom:12px"><button class="on" data-sigmode="draw" onclick="pickSigMode(this)">✍ Draw</button><button data-sigmode="upload" onclick="pickSigMode(this)">🖼 Upload</button><button data-sigmode="type" onclick="pickSigMode(this)">⌨ Type</button></div><div id="sigDrawWrap"><canvas id="sigPad" class="sig-pad" width="520" height="180"></canvas><div style="display:flex;gap:8px;margin-top:8px"><button class="btn btn-ghost" onclick="sigClear()">Clear</button><span class="kbd" style="align-self:center">Draw your signature with mouse or finger</span></div></div><div id="sigUploadWrap" style="display:none"><div class="field"><label>Signature image (PNG with transparency works best)</label><input id="sigFile" type="file" accept="image/*" onchange="sigFilePicked(this)"></div><img id="sigPreview" alt="Signature preview" style="display:none;max-height:90px;margin-top:10px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px"></div><div id="sigTypeWrap" style="display:none"><div class="field"><label>Your name</label><input id="sigName" placeholder="Your full name" value="${esc(settings.name||'')}"></div><p style="font-family:'Segoe Script','Brush Script MT',cursive;font-size:30px;margin:10px 0 0" id="sigTypePreview">${esc(settings.name||'Your name')}</p></div><div class="form-grid" style="margin-top:12px"><div class="field"><label>Place on</label><select id="sigPage"><option value="last">Last page</option><option value="first">First page</option><option value="all">Every page</option></select></div><div class="field"><label>Position</label><select id="sigPos"><option value="br">Bottom right</option><option value="bl">Bottom left</option><option value="tr">Top right</option><option value="tl">Top left</option><option value="bc">Bottom centre</option></select></div><div class="field"><label>Signature width — <span id="sigSizeVal">170</span> pt</label><input type="range" id="sigSize" min="70" max="320" value="170" oninput="document.getElementById('sigSizeVal').textContent=this.value"></div></div>`},
+'unlock':{title:'Unlock PDF',sub:'Remove the password from a PDF you own, so it opens without one.',accept:'application/pdf',btn:'Select PDF file',action:'Unlock PDF →',note:'If the PDF only has print/copy restrictions, no password is needed — it is re-saved clean. If it has an open password, type it below; it is used only on your device and never stored.',opts:()=>`<div class="form-grid"><div class="field"><label>Open password (if the PDF asks for one)</label><input id="unlockPw" type="password" placeholder="Leave blank for restriction-only PDFs" autocomplete="off"></div></div>`},
+'protect':{title:'Protect PDF',sub:'Encrypt a PDF with a password — real AES-256 encryption, in your browser.',accept:'application/pdf',btn:'Select PDF file',action:'Protect PDF →',textLabel:'Password to set',textType:'password',note:'The file is genuinely encrypted (AES-256): anyone opening it needs the password. Smart PDF does not store the password anywhere — if you forget it, the file cannot be recovered.',opts:()=>`<div class="form-grid"><div class="field"><label>Owner password (optional, full control)</label><input id="protOwner" type="password" placeholder="Defaults to the same password" autocomplete="off"></div></div><div class="switch"><span><b>Allow printing</b><br><span class="kbd">People with the password can print</span></span><input type="checkbox" id="protPrint" checked></div><div class="switch"><span><b>Allow copying text</b><br><span class="kbd">People with the password can copy text &amp; images</span></span><input type="checkbox" id="protCopy" checked></div>`}};
+let wmMode='text',wmImgSrc=null,sigMode='draw',sigImgSrc=null,sigDrawn=false;
+function pickWmMode(el){document.querySelectorAll('[data-wmmode]').forEach(x=>x.classList.remove('on'));el.classList.add('on');wmMode=el.dataset.wmmode;$('wmImgWrap').style.display=wmMode==='image'?'block':'none';$('toolTextWrap').style.display=wmMode==='text'?'block':'none'}
+function wmFilePicked(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{wmImgSrc=r.result;toast('Watermark image ready ✓')};r.readAsDataURL(f)}
+function pickSigMode(el){document.querySelectorAll('[data-sigmode]').forEach(x=>x.classList.remove('on'));el.classList.add('on');sigMode=el.dataset.sigmode;$('sigDrawWrap').style.display=sigMode==='draw'?'block':'none';$('sigUploadWrap').style.display=sigMode==='upload'?'block':'none';$('sigTypeWrap').style.display=sigMode==='type'?'block':'none';if(sigMode==='draw')bindSigPad()}
+function sigFilePicked(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{sigImgSrc=r.result;const im=$('sigPreview');im.src=sigImgSrc;im.style.display='block'};r.readAsDataURL(f)}
+function sigClear(){const c=$('sigPad');if(c){c.getContext('2d').clearRect(0,0,c.width,c.height);sigDrawn=false}}
+function bindSigPad(){const c=$('sigPad');if(!c||c._bound)return;c._bound=true;const x=c.getContext('2d');x.lineWidth=2.6;x.lineCap='round';x.strokeStyle='#14213D';let down=false,last=null;const pos=e=>{const r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*c.width/r.width,y:(e.clientY-r.top)*c.height/r.height}};c.addEventListener('pointerdown',e=>{down=true;last=pos(e);c.setPointerCapture(e.pointerId)});c.addEventListener('pointermove',e=>{if(!down)return;const p=pos(e);x.beginPath();x.moveTo(last.x,last.y);x.lineTo(p.x,p.y);x.stroke();last=p;sigDrawn=true});c.addEventListener('pointerup',()=>down=false);c.addEventListener('pointercancel',()=>down=false)}
+function openTool(id){closeDrawer();$('appsPanel').classList.remove('open');currentTool=id;buildDrawer();
+if(id==='home'){showView('home');return}
+if(id==='jpg-to-pdf'){showView('jpg');return}
+if(id==='merge'){showView('merge');return}
+if(id==='compress'){showView('compress');return}
+if(id==='split'||id==='extract-pages'){document.getElementById('splitTitle').textContent=id==='split'?'Split PDF':'Extract pages';document.getElementById('splitSub').textContent=id==='split'?'Pull out just the pages you need.':'Extract a range of pages into a brand-new PDF.';showView('split');return}
+if(id==='organize'||id==='remove-pages'||id==='rotate'||id==='page-numbers'){const T={'organize':['Organize PDF','Tap a page to select it, then rotate, move or delete.'],'remove-pages':['Remove pages','Tap the pages you no longer need and delete them, then save a clean copy.'],'rotate':['Rotate PDF','Rotation is per page: tap a page to select it, rotate it 90° at a time — or rotate all pages at once.'],'page-numbers':['Page Numbers','Choose the format, position and starting number below, keep “Add page numbers” on, then save.']}[id];document.getElementById('orgTitle').textContent=T[0];document.getElementById('orgSub').textContent=T[1];showView('organise');return}
+if(id==='edit-pdf'){showView('edit');return}
+if(id==='redact'){showView('redact');return}
+if(id==='compare'){showView('compare');return}
+if(id==='crop'){showView('crop');return}
+if(id==='docs'){showView('docs');return}
+if(id==='recent'){showView('recent');return}
+if(id==='settings'){showView('settings');return}
+const g=GENERIC[id];if(g&&g.goto){openTool(g.goto);const inp=$('imgInput');inp.setAttribute('capture','environment');toast('Scan to PDF: camera opens on mobile — photos land in JPG to PDF');return}
+if(g){toolFile=null;$('toolTitle').textContent=g.title;$('toolSub').textContent=g.sub;$('toolBtnLabel').textContent=g.btn;$('toolActionLabel').textContent=g.action;$('toolNote').textContent=g.note;$('toolInfo').textContent='No file selected yet.';$('toolResult').innerHTML='';$('toolProgress').style.display='none';const tw=$('toolTextWrap');if(g.textLabel){tw.style.display='block';$('toolTextLabel').textContent=g.textLabel;$('toolText').value=g.textDefault||'';$('toolText').type=g.textType||'text'}else{tw.style.display='none'}$('toolOpts').innerHTML=g.opts?g.opts():'';const inp=$('toolInput');inp.accept=g.accept;inp.multiple=!!g.multiple;if(g.capture)inp.setAttribute('capture',g.capture);else inp.removeAttribute('capture');if(id==='sign-pdf'){bindSigPad();const sn=$('sigName');if(sn)sn.addEventListener('input',()=>{$('sigTypePreview').textContent=sn.value||'Your name'})}showView('tool');return}
+showView('jpg')}
+
+/* ---------- SETTINGS (persisted in this browser) ---------- */
+let settings={name:'',email:'',size:'A4',orient:'Portrait',gkey:'',gclient:'',dkey:'',confirmDelete:true,lang:'en'};
+try{const s=JSON.parse(localStorage.getItem('smartpdf.settings.v2')||'null');if(s)settings=Object.assign(settings,s)}catch(e){}
+function persistSettings(){try{localStorage.setItem('smartpdf.settings.v2',JSON.stringify(settings))}catch(e){}}
+function loadSettingsUI(){$('setSize').value=settings.size;$('setOrient').value=settings.orient;$('setName').value=settings.name;$('setEmail').value=settings.email;$('setGKey').value=settings.gkey;$('setGClient').value=settings.gclient;$('setDKey').value=settings.dkey;$('setConfirm').checked=settings.confirmDelete!==false;curLang=settings.lang||'en';$('langSel').value=curLang;$('imgSize').value=settings.size;$('imgOrient').value=settings.orient}
+function saveSettings(){settings.size=$('setSize').value;settings.orient=$('setOrient').value;settings.name=$('setName').value.trim();settings.email=$('setEmail').value.trim();settings.gkey=$('setGKey').value.trim();settings.gclient=$('setGClient').value.trim();settings.dkey=$('setDKey').value.trim();settings.confirmDelete=$('setConfirm').checked;persistSettings();$('imgSize').value=settings.size;$('imgOrient').value=settings.orient;toast('Settings saved in this browser ✓')}
+
+/* ---------- MY DOCUMENTS (IndexedDB — survive reload) ---------- */
+let docs=[];
+const idb={db:null,open(){return new Promise((res,rej)=>{if(idb.db)return res(idb.db);const r=indexedDB.open('smartpdf',1);r.onupgradeneeded=()=>{r.result.createObjectStore('docs',{keyPath:'id'})};r.onsuccess=()=>{idb.db=r.result;res(idb.db)};r.onerror=()=>rej(r.error)})},
+async put(d){try{const db=await idb.open();db.transaction('docs','readwrite').objectStore('docs').put(d)}catch(e){}},
+async del(id){try{const db=await idb.open();db.transaction('docs','readwrite').objectStore('docs').delete(id)}catch(e){}},
+async all(){try{const db=await idb.open();return await new Promise(res=>{const out=[];const rq=db.transaction('docs').objectStore('docs').openCursor(null,'prev');rq.onsuccess=()=>{const c=rq.result;if(c){out.push(c.value);c.continue()}else res(out)};rq.onerror=()=>res(out)})}catch(e){return[]}}};
+async function addDoc(name,type,pages,blob){const d={id:Date.now()+Math.random(),name,type,pages,size:fmt(blob.size),date:new Date().toLocaleString([],{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}),status:'Ready',blob};docs.unshift(d);await idb.put(d);return d}
+function fileRow(d){return `<div class="file-row"><div class="file-badge">PDF</div><div style="flex:1;min-width:0"><b>${esc(d.name)}</b><span>${esc(d.type)} • ${d.pages} pages • ${d.size} • ${esc(d.date)}</span></div><span class="pill pill-green">${d.status}</span><button class="btn btn-ghost" onclick="downloadDoc(${d.id})">Download</button></div>`}
+function renderRecent(){const f=$('recentFull');if(f)f.innerHTML=docs.length?docs.slice(0,8).map(fileRow).join(''):'<p class="kbd">No files yet — run any tool and its output will appear here.</p>'}
+function renderDocs(){const q=($('docSearch').value||'').toLowerCase(),f=$('docFilter').value;const list=docs.filter(d=>(!f||d.type===f)&&d.name.toLowerCase().includes(q));$('docGrid').innerHTML=list.length?list.map(d=>`<article class="doc"><div style="display:flex;justify-content:space-between;align-items:start"><div class="file-badge">PDF</div><span class="pill pill-blue">${esc(d.type)}</span></div><h3 style="margin:12px 0 6px;font-size:15px;line-height:1.4">${esc(d.name)}</h3><p style="margin:0;color:var(--muted);font-size:12.5px;line-height:1.7">${d.pages} pages • ${d.size}<br>${esc(d.date)} • <span style="color:var(--green);font-weight:700">${d.status}</span><br>💾 Stored in this browser</p><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px"><button class="btn btn-primary" style="flex:1" onclick="downloadDoc(${d.id})">Open</button><button class="btn btn-ghost" onclick="shareDoc(${d.id})">Share</button><button class="btn btn-ghost" onclick="renameDoc(${d.id})">Rename</button><button class="btn btn-ghost" onclick="deleteDoc(${d.id})">Delete</button></div></article>`).join(''):'<p class="kbd">No documents yet. Files you create with any tool are saved here automatically and stay after a reload.</p>'}
+$('docSearch').addEventListener('input',renderDocs);$('docFilter').addEventListener('change',renderDocs);
+function dlBlob(blob,filename){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+function downloadDoc(id){const d=docs.find(x=>x.id===id);if(!d||!d.blob)return toast('That file is no longer available');dlBlob(d.blob,d.name.replace(/[^\w\- ]/g,'')+'.pdf');toast('Downloading “'+d.name+'”')}
+async function shareDoc(id){const d=docs.find(x=>x.id===id);if(!d||!d.blob)return;const file=new File([d.blob],d.name+'.pdf',{type:d.blob.type||'application/pdf'});if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:d.name})}catch(e){}}else{try{await navigator.clipboard.writeText(d.name+' — Smart PDF document');toast('Name copied — share it anywhere ✓')}catch(e){toast('Sharing is not available in this browser')}}}
+function renameDoc(id){const d=docs.find(x=>x.id===id);openModal('Rename document','Give this document a new name:',v=>{if(v&&v.trim()){d.name=v.trim();idb.put(d);renderDocs();toast('Renamed ✓')}},true,d.name)}
+function deleteDoc(id){const d=docs.find(x=>x.id===id);const run=()=>{docs=docs.filter(x=>x.id!==id);idb.del(id);renderDocs();toast('Document deleted')};if(settings.confirmDelete===false)return run();openModal('Delete document?',`“${esc(d.name)}” will be permanently deleted from this browser. This cannot be undone.`,run)}
+
+/* ---------- FILE INGEST (picker / drag & drop / cloud) ---------- */
+function bufToDataURL(buf,mime){return new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result);r.readAsDataURL(new Blob([buf],{type:mime||'image/png'}))})}
+async function ingestFiles(target,files){if(!files||!files.length)return;
+if(target==='jpg'){let n=0;for(const f of files){if(f.type&&f.type.indexOf('image/')!==0)continue;images.push({id:Date.now()+Math.random(),src:await bufToDataURL(f.buf,f.type),name:f.name,rot:0});n++}renderThumbs();if(n)toast(n+' image(s) added ✓');return}
+if(target==='merge'){files.forEach(f=>mergeFiles.push({name:f.name,buf:f.buf,size:f.buf.byteLength}));renderMerge();toast(files.length+' file(s) added ✓');return}
+const first=files[0];
+if(target==='compress')return acceptComp({name:first.name,buf:first.buf,size:first.buf.byteLength});
+if(target==='split')return acceptSplit({name:first.name,buf:first.buf});
+if(target==='organise')return loadOrg({name:first.name,buf:first.buf});
+if(target==='tool'){toolFile={name:first.name,size:first.buf.byteLength,buf:first.buf,type:first.type};$('toolInfo').innerHTML=`<b>${esc(first.name)}</b> • ${fmt(first.buf.byteLength)} — ready`;$('toolResult').innerHTML='';return}
+if(target==='edit')return acceptEdit({name:first.name,buf:first.buf});
+if(target==='redact')return acceptRedact({name:first.name,buf:first.buf});
+if(target==='crop')return acceptCrop({name:first.name,buf:first.buf});
+if(target==='cmpA'){cmpA={name:first.name,buf:first.buf};$('cmpAInfo').innerHTML=`<b>${esc(first.name)}</b> • ${fmt(first.buf.byteLength)}`;return}
+if(target==='cmpB'){cmpB={name:first.name,buf:first.buf};$('cmpBInfo').innerHTML=`<b>${esc(first.name)}</b> • ${fmt(first.buf.byteLength)}`;return}}
+async function filesFromInput(fileList){const out=[];for(const f of fileList)out.push({name:f.name,buf:await f.arrayBuffer(),type:f.type});return out}
+function makeDroppable(el,target){if(!el)return;el.addEventListener('dragover',e=>{e.preventDefault();el.classList.add('drag')});el.addEventListener('dragleave',()=>el.classList.remove('drag'));el.addEventListener('drop',async e=>{e.preventDefault();el.classList.remove('drag');if(e.dataTransfer&&e.dataTransfer.files.length)ingestFiles(target,await filesFromInput(e.dataTransfer.files))})}
+document.addEventListener('dragover',e=>e.preventDefault());document.addEventListener('drop',e=>e.preventDefault());
+function initDrops(){document.querySelectorAll('[data-drop]').forEach(el=>makeDroppable(el,el.getAttribute('data-drop')));makeDroppable($('jpgDrop'),'jpg')}
+
+/* ---------- CLOUD IMPORT (real pickers, keys from Settings) ---------- */
+function loadScript(src){return new Promise((res,rej)=>{if(document.querySelector('script[src="'+src+'"]'))return res();const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+function cloudImport(target,provider){if(provider==='dropbox')return dropboxImport(target);return driveImport(target)}
+async function dropboxImport(target){if(!settings.dkey){openModal('Connect Dropbox','The Dropbox file picker needs a free <b>Dropbox app key</b>. Create one at dropbox.com/developers (Chooser type), then paste it in Settings — the import buttons will then open the real Dropbox picker.',null);return}
+try{if(!window.Dropbox){await new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://www.dropbox.com/static/api/2/dropins.js';s.id='dropboxjs';s.setAttribute('data-app-key',settings.dkey);s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+if(!window.Dropbox)throw new Error('sdk');Dropbox.choose({success:async files=>{toast('Downloading from Dropbox…');const out=[];for(const f of files){const r=await fetch(f.link);out.push({name:f.name,buf:await r.arrayBuffer(),type:''})}ingestFiles(target,out)},linkType:'direct',multiselect:target==='merge'||target==='jpg',extensions:target==='jpg'?['.jpg','.jpeg','.png']:['.pdf']})}catch(e){toast('Dropbox picker could not start — check your app key in Settings')}}
+let gisToken=null;
+async function driveImport(target){if(!settings.gkey||!settings.gclient){openModal('Connect Google Drive','The Google Drive picker needs your own free <b>Google API key</b> and <b>OAuth client ID</b> (Google Cloud Console → enable “Google Picker API” and “Google Drive API”). Paste both in Settings — the import buttons will then open the real Drive picker.',null);return}
+try{await loadScript('https://apis.google.com/js/api.js');await loadScript('https://accounts.google.com/gsi/client');await new Promise(r=>gapi.load('picker',r));
+const showPicker=()=>{const view=new google.picker.DocsView(google.picker.ViewId.DOCS);if(target==='jpg')view.setMimeTypes('image/png,image/jpeg');else view.setMimeTypes('application/pdf');const picker=new google.picker.PickerBuilder().setApiKey(settings.gkey).setOAuthToken(gisToken).addView(view).setCallback(async data=>{if(data.action===google.picker.Action.PICKED){const doc=data.docs[0];toast('Downloading from Drive…');const resp=await fetch('https://www.googleapis.com/drive/v3/files/'+doc.id+'?alt=media',{headers:{Authorization:'Bearer '+gisToken}});const buf=await resp.arrayBuffer();ingestFiles(target,[{name:doc.name,buf,type:doc.mimeType||''}])}}).build();picker.setVisible(true)};
+if(gisToken)return showPicker();const tc=google.accounts.oauth2.initTokenClient({client_id:settings.gclient,scope:'https://www.googleapis.com/auth/drive.readonly',callback:resp=>{if(resp&&resp.access_token){gisToken=resp.access_token;showPicker()}else toast('Google sign-in was cancelled')}});tc.requestAccessToken()}catch(e){toast('Google Drive picker could not start — check your keys in Settings')}}
+
+/* ---------- IMAGE TO PDF ---------- */
+let images=[],mergeFiles=[],compFile=null,splitFile=null,orgFile=null,orgPages=[],orgSel=0,compLevel='medium',splitMode='extract';
+$('imgInput').addEventListener('change',async e=>{ingestFiles('jpg',await filesFromInput(e.target.files));e.target.value='';e.target.removeAttribute('capture')});
+function addSampleImages(e){e.preventDefault();const cols=['#185ADB','#E5322D','#0F9D6B'];cols.forEach((c,i)=>{const cv=document.createElement('canvas');cv.width=800;cv.height=1000;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,800,1000);x.fillStyle=c;x.fillRect(0,0,800,180);x.fillStyle='#fff';x.font='bold 44px sans-serif';x.fillText('Sample Scan '+(i+1),40,110);x.fillStyle='#0F172A';x.font='28px sans-serif';x.fillText('Smart PDF — sample page',40,300);x.fillText('Replace with your own photo',40,350);images.push({id:Date.now()+i,src:cv.toDataURL('image/png'),name:'sample-scan-'+(i+1)+'.png',rot:0})});renderThumbs();toast('3 sample images added')}
+function renderThumbs(){$('imgWorkspace').style.display=images.length?'block':'none';$('imgThumbs').innerHTML=images.map((im,i)=>`<div class="thumb"><img src="${im.src}" style="transform:rotate(${im.rot}deg)" alt="${esc(im.name)}"><div class="thumb-foot"><p>${i+1}. ${esc(im.name)}</p><div class="icon-row"><button class="mini-btn" onclick="moveImg(${i},-1)" aria-label="Move up">↑</button><button class="mini-btn" onclick="moveImg(${i},1)" aria-label="Move down">↓</button><button class="mini-btn" onclick="rotImg(${i})" aria-label="Rotate">⟳</button><button class="mini-btn" onclick="delImg(${i})" aria-label="Remove">✕</button></div></div></div>`).join('')}
+function moveImg(i,d){const j=i+d;if(j<0||j>=images.length)return;[images[i],images[j]]=[images[j],images[i]];renderThumbs()}
+function rotImg(i){images[i].rot=(images[i].rot+90)%360;renderThumbs()}
+function delImg(i){images.splice(i,1);renderThumbs()}
+async function convertImages(){if(!images.length)return toast('Add at least one image first');const prog=$('imgProgress');prog.style.display='block';const bar=$('imgBar');const {jsPDF}=window.jspdf;const size=$('imgSize').value,orient=$('imgOrient').value.toLowerCase(),margin=+$('imgMargin').value;let doc=null;for(let i=0;i<images.length;i++){bar.style.width=Math.round((i/images.length)*90)+'%';$('imgProgText').textContent='Adding page '+(i+1)+' of '+images.length+'…';const im=images[i];const img=new Image();await new Promise(r=>{img.onload=r;img.src=im.src});const format=size==='Original'?'a4':size.toLowerCase();if(i===0)doc=new jsPDF({orientation:orient,unit:'pt',format});else doc.addPage(format,orient);let pw=doc.internal.pageSize.getWidth(),ph=doc.internal.pageSize.getHeight();if(size==='Original'){pw=img.width/2;ph=img.height/2}const cv=document.createElement('canvas');const rad=im.rot*Math.PI/180;const swap=im.rot%180!==0;cv.width=swap?img.height:img.width;cv.height=swap?img.width:img.height;const ctx=cv.getContext('2d');ctx.translate(cv.width/2,cv.height/2);ctx.rotate(rad);ctx.drawImage(img,-img.width/2,-img.height/2);const data=cv.toDataURL('image/jpeg',.92);const availW=pw-margin*2,availH=ph-margin*2;const scale=Math.min(availW/cv.width,availH/cv.height);doc.addImage(data,'JPEG',margin+(availW-cv.width*scale)/2,margin+(availH-cv.height*scale)/2,cv.width*scale,cv.height*scale)}
+bar.style.width='100%';const name=$('imgName').value.trim()||'My Document';const blob=doc.output('blob');addDoc(name,'Image to PDF',images.length,blob);const url=URL.createObjectURL(blob);$('imgSuccess').style.display='block';$('imgSuccess').innerHTML=`✅ <b>PDF created!</b> ${images.length} pages • ${fmt(blob.size)}<br><a href="${url}" download="${esc(name)}.pdf"><b>⬇ Download ${esc(name)}.pdf</b></a> &nbsp;•&nbsp; Saved to My Documents`;toast('PDF created and saved ✓');setTimeout(()=>prog.style.display='none',600)}
+
+/* ---------- MERGE ---------- */
+$('mergeInput').addEventListener('change',async e=>{ingestFiles('merge',await filesFromInput(e.target.files));e.target.value=''});
+async function makeSamplePdf(label,pages){const pdf=await PDFDocument.create();const font=await pdf.embedFont(StandardFonts.HelveticaBold);for(let i=0;i<pages;i++){const p=pdf.addPage([595,842]);p.drawText(label,{x:48,y:760,size:20,font,color:rgb(.04,.1,.19)});p.drawText('Page '+(i+1)+' of '+pages,{x:48,y:725,size:12,font})}return await pdf.save()}
+async function addSamplePdfs(target){if(target==='merge'){for(const [n,p] of [['Sample A — Invoice.pdf',2],['Sample B — Receipt.pdf',1]]){const bytes=await makeSamplePdf(n.replace('.pdf',''),p);mergeFiles.push({name:n,buf:bytes.buffer,size:bytes.length})}renderMerge()}
+else if(target==='compress'){const bytes=await makeSamplePdf('Sample Document',3);acceptComp({name:'Sample Document.pdf',buf:bytes.buffer,size:bytes.length})}
+else if(target==='split'){const bytes=await makeSamplePdf('Sample Split',4);acceptSplit({name:'Sample Split.pdf',buf:bytes.buffer})}
+else if(target==='organise'){const bytes=await makeSamplePdf('Sample Organise',4);await loadOrg({name:'Sample Organise.pdf',buf:bytes.buffer})}
+else if(target==='edit'){const bytes=await makeSamplePdf('Sample Edit',3);acceptEdit({name:'Sample Edit.pdf',buf:bytes.buffer})}
+else if(target==='redact'){const bytes=await makeSamplePdf('Sample — Akram, account 123-456-789',2);acceptRedact({name:'Sample Redact.pdf',buf:bytes.buffer})}
+else if(target==='crop'){const bytes=await makeSamplePdf('Sample Crop',2);acceptCrop({name:'Sample Crop.pdf',buf:bytes.buffer})}
+toast('Sample loaded ✓')}
+function renderMerge(){$('mergeList').innerHTML=mergeFiles.map((f,i)=>`<div class="file-row"><div class="file-badge">PDF</div><div style="flex:1;min-width:0"><b>${i+1}. ${esc(f.name)}</b><span>${fmt(f.size)}</span></div><button class="mini-btn" style="flex:0 0 40px" onclick="moveMerge(${i},-1)">↑</button><button class="mini-btn" style="flex:0 0 40px" onclick="moveMerge(${i},1)">↓</button><button class="mini-btn" style="flex:0 0 40px" onclick="mergeFiles.splice(${i},1);renderMerge()">✕</button></div>`).join('');$('mergeCount').textContent=mergeFiles.length+' files selected'+(mergeFiles.length<2?' • Add at least 2 to merge':' • Ready to merge ✓')}
+function moveMerge(i,d){const j=i+d;if(j<0||j>=mergeFiles.length)return;[mergeFiles[i],mergeFiles[j]]=[mergeFiles[j],mergeFiles[i]];renderMerge()}
+async function doMerge(){if(mergeFiles.length<2)return toast('Add at least 2 PDFs to merge');try{const out=await PDFDocument.create();for(const f of mergeFiles){const src=await PDFDocument.load(f.buf.slice(0));const pages=await out.copyPages(src,src.getPageIndices());pages.forEach(p=>out.addPage(p))}const bytes=await out.save();const blob=new Blob([bytes],{type:'application/pdf'});const name=$('mergeName').value.trim()||'Merged Document';addDoc(name,'Merged',out.getPageCount(),blob);const url=URL.createObjectURL(blob);const s=$('mergeSuccess');s.style.display='block';s.innerHTML=`✅ <b>Merged!</b> ${mergeFiles.length} files → ${out.getPageCount()} pages • ${fmt(blob.size)}<br><a href="${url}" download="${esc(name)}.pdf"><b>⬇ Download ${esc(name)}.pdf</b></a> &nbsp;•&nbsp; Saved to My Documents`;toast('Merge complete ✓')}catch(e){toast('Merge failed — one file may be protected or corrupted')}}
+
+/* ---------- COMPRESS (real re-render + JPEG recompression) ---------- */
+async function acceptComp(f){compFile={name:f.name,buf:f.buf,size:f.size||f.buf.byteLength};let pages='—';try{pages=(await PDFDocument.load(compFile.buf.slice(0))).getPageCount()}catch(_){}$('compInfo').innerHTML=`<b>${esc(f.name)}</b> • ${fmt(compFile.size)} • ${pages} pages`}
+$('compInput').addEventListener('change',async e=>{const f=e.target.files[0];if(f)acceptComp({name:f.name,buf:await f.arrayBuffer(),size:f.size});e.target.value=''});
+function pickLevel(el){document.querySelectorAll('.level').forEach(x=>x.classList.remove('on'));el.classList.add('on');compLevel=el.dataset.level;const P={low:[200,85],medium:[150,72],high:[100,55]}[compLevel];$('compDpi').value=String(P[0]);$('compQuality').value=P[1];$('compQVal').textContent=P[1]}
+async function compressPass(dpi,quality,gray){const pdf=await pdfjsLib.getDocument({data:compFile.buf.slice(0)}).promise;const {jsPDF}=window.jspdf;let doc=null;const scale=dpi/72;for(let i=0;i<pdf.numPages;i++){const page=await pdf.getPage(i+1);const vp1=page.getViewport({scale:1});const vp=page.getViewport({scale});const cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(vp.width));cv.height=Math.max(1,Math.round(vp.height));const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);await page.render({canvasContext:cx,viewport:vp}).promise;if(gray){const id=cx.getImageData(0,0,cv.width,cv.height),dd=id.data;for(let k=0;k<dd.length;k+=4){const g=dd[k]*.299+dd[k+1]*.587+dd[k+2]*.114;dd[k]=dd[k+1]=dd[k+2]=g}cx.putImageData(id,0,0)}const data=cv.toDataURL('image/jpeg',quality/100);if(i===0)doc=new jsPDF({unit:'pt',format:[vp1.width,vp1.height],orientation:vp1.width>vp1.height?'landscape':'portrait'});else doc.addPage([vp1.width,vp1.height],vp1.width>vp1.height?'landscape':'portrait');doc.addImage(data,'JPEG',0,0,vp1.width,vp1.height);$('compBar').style.width=Math.round(((i+1)/pdf.numPages)*90)+'%';$('compProgText').textContent='Rendering page '+(i+1)+' of '+pdf.numPages+' at '+dpi+' DPI…'}return{blob:doc.output('blob'),pages:pdf.numPages}}
+async function doCompress(){if(!compFile)return toast('Select a PDF first');$('compProgress').style.display='block';$('compResult').innerHTML='';try{let dpi=+$('compDpi').value,q=+$('compQuality').value;const gray=$('compGray').value==='1';const targetKb=parseFloat($('compTarget').value)||0;let r=await compressPass(dpi,q,gray);let tries=0;while(targetKb&&r.blob.size>targetKb*1024&&tries<4){tries++;if(q>40){q=Math.max(35,q-18)}else if(dpi>72){dpi=Math.max(72,Math.round(dpi*.7))}else break;$('compProgText').textContent='Still above target — retrying at '+dpi+' DPI, quality '+q+'…';r=await compressPass(dpi,q,gray)}const saved=Math.round((1-r.blob.size/compFile.size)*100);const name=compFile.name.replace(/\.pdf$/i,'')+' — Compressed';addDoc(name,'Compressed',r.pages,r.blob);const url=URL.createObjectURL(r.blob);$('compResult').innerHTML=`<div class="success">✅ <b>Compression complete</b> (${dpi} DPI • JPEG quality ${q}${gray?' • grayscale':''})<br>Before: <b>${fmt(compFile.size)}</b> → After: <b>${fmt(r.blob.size)}</b>${saved>0?` — <b>${saved}% smaller</b>`:saved<0?' — the re-rendered copy is larger than the original (the original was already highly optimised); try a lower DPI':' — about the same size'}<br><a href="${url}" download="${esc(name)}.pdf"><b>⬇ Download compressed PDF</b></a> • Saved to My Documents • Original kept unchanged</div>`;toast('Compressed PDF saved ✓')}catch(e){toast('Could not compress — the file may be protected or damaged')}finally{$('compProgress').style.display='none'}}
+
+/* ---------- SPLIT (extract / range / every / size / bookmarks) ---------- */
+async function acceptSplit(f){splitFile={name:f.name,buf:f.buf};let pages=0;try{pages=(await pdfjsLib.getDocument({data:f.buf.slice(0)}).promise).numPages}catch(_){}$('splitInfo').innerHTML=`<b>${esc(f.name)}</b> • ${fmt(f.buf.byteLength)} • ${pages} pages`;splitFile.pages=pages}
+$('splitInput').addEventListener('change',async e=>{const f=e.target.files[0];if(f)acceptSplit({name:f.name,buf:await f.arrayBuffer()});e.target.value=''});
+const SPLIT_NOTES={extract:'Extract mode: one PDF containing exactly the pages you list.',range:'Range mode: one PDF with the pages from the range (e.g. 2-4).',every:'Every page mode: each page becomes its own PDF file.',size:'By size: pages are packed into files no larger than your target — measured with real saves, so sizes are accurate.',bookmarks:'By bookmarks: a new PDF starts at each top-level bookmark (chapter) in the document.'};
+function pickSplit(el){document.querySelectorAll('[data-mode]').forEach(x=>x.classList.remove('on'));el.classList.add('on');splitMode=el.dataset.mode;$('splitLabel').textContent=splitMode==='range'?'Range (e.g. 2-4)':'Pages (e.g. 1,3,5)';$('splitPagesWrap').style.display=(splitMode==='extract'||splitMode==='range')?'block':'none';$('splitSizeWrap').style.display=splitMode==='size'?'block':'none';$('splitModeNote').textContent=SPLIT_NOTES[splitMode]}
+async function splitGroups(src,total){if(splitMode==='every')return Array.from({length:total},(_,i)=>[i]);
+if(splitMode==='extract'||splitMode==='range'){const str=$('splitPages').value;if(splitMode==='range'){const m=str.match(/(\d+)\s*-\s*(\d+)/);if(!m)return[];const a=+m[1],b=+m[2];return[Array.from({length:Math.max(0,b-a+1)},(_,i)=>a-1+i).filter(x=>x>=0&&x<total)]}return[str.split(',').map(s=>parseInt(s.trim())-1).filter(x=>x>=0&&x<total)]}
+if(splitMode==='bookmarks'){const pdf=await pdfjsLib.getDocument({data:splitFile.buf.slice(0)}).promise;const outline=await pdf.getOutline();if(!outline||!outline.length)throw new Error('nobookmarks');const idxs=[];for(const o of outline){try{let dest=o.dest;if(typeof dest==='string')dest=await pdf.getDestination(dest);if(dest&&dest[0]){const pi=await pdf.getPageIndex(dest[0]);if(pi>0&&pi<total)idxs.push(pi)}}catch(e){}}const starts=[0,...new Set(idxs)].sort((a,b)=>a-b);return starts.map((s,i)=>Array.from({length:(starts[i+1]||total)-s},(_,k)=>s+k))}
+if(splitMode==='size'){const target=(parseFloat($('splitSizeKb').value)||500)*1024;const groups=[];let cur=await PDFDocument.create(),curPages=[];const measure=async d=>(await d.save()).length;for(let i=0;i<total;i++){const[p]=await cur.copyPages(src,[i]);cur.addPage(p);curPages.push(i);const sz=await measure(cur);if(sz>target&&curPages.length>1){const last=curPages.pop();groups.push(curPages);cur=await PDFDocument.create();const[p2]=await cur.copyPages(src,[last]);cur.addPage(p2);curPages=[last]}}if(curPages.length)groups.push(curPages);return groups}
+return[]}
+async function doSplit(){if(!splitFile)return toast('Select a PDF first');try{const src=await PDFDocument.load(splitFile.buf.slice(0));const total=src.getPageCount();let groups;try{groups=await splitGroups(src,total)}catch(e){if(e.message==='nobookmarks')return toast('This PDF has no bookmarks — try another split mode');throw e}if(!groups.length||!groups[0].length)return toast('Enter valid page numbers');const prefix=$('splitName').value.trim()||'Split';let links='';for(let g=0;g<groups.length;g++){const out=await PDFDocument.create();const ps=await out.copyPages(src,groups[g]);ps.forEach(p=>out.addPage(p));const bytes=await out.save();const blob=new Blob([bytes],{type:'application/pdf'});const nm=groups.length>1?`${prefix} — Part ${g+1} (pages ${groups[g][0]+1}–${groups[g][groups[g].length-1]+1})`:`${prefix} — Extract`;addDoc(nm,'Split',groups[g].length,blob);links+=`<br><a href="${URL.createObjectURL(blob)}" download="${esc(nm)}.pdf"><b>⬇ ${esc(nm)}.pdf</b></a> (${groups[g].length} pages • ${fmt(blob.size)})`}$('splitResult').innerHTML=`<div class="success">✅ <b>Split complete!</b> ${groups.length} file(s) created and saved to My Documents.${links}</div>`;toast('Split complete ✓')}catch(e){toast('Split failed — check the file and page numbers')}}
+
+/* ---------- ORGANISE ---------- */
+$('orgInput').addEventListener('change',async e=>{const f=e.target.files[0];if(f)await loadOrg({name:f.name,buf:await f.arrayBuffer()});e.target.value=''});
+async function loadOrg(file){orgFile=file;orgSel=0;$('orgInfo').innerHTML=`<b>${esc(file.name)}</b> — rendering preview…`;try{if(!window.pdfjsLib)throw new Error('no pdfjs');const pdf=await pdfjsLib.getDocument({data:file.buf.slice(0)}).promise;orgPages=[];for(let i=0;i<pdf.numPages;i++){const page=await pdf.getPage(i+1);const vp=page.getViewport({scale:.45});const cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;await page.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;orgPages.push({thumb:cv.toDataURL(),rot:0,orig:i})}}catch(e){let n=4;try{n=(await PDFDocument.load(file.buf.slice(0))).getPageCount()}catch(_){}orgPages=Array.from({length:n},(_,i)=>{const cv=document.createElement('canvas');cv.width=240;cv.height=320;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,240,320);x.fillStyle='#0A1931';x.font='bold 18px sans-serif';x.fillText('Page '+(i+1),20,50);return{thumb:cv.toDataURL(),rot:0,orig:i}})}$('orgInfo').innerHTML=`<b>${esc(file.name)}</b> • ${orgPages.length} pages — tap a page to select it`;renderOrg()}
+function renderOrg(){$('orgPages').innerHTML=orgPages.map((p,i)=>`<button class="page-thumb ${i===orgSel?'sel':''}" onclick="orgSel=${i};renderOrg()"><img src="${p.thumb}" alt="Page ${i+1}"><div style="font-size:12px;font-weight:700;margin-top:6px">Page ${i+1} • orig. ${p.orig+1}${p.rot?' • '+p.rot+'°':''}</div></button>`).join('')}
+function orgAction(a){if(!orgPages.length)return toast('Load a PDF first');if(a==='rotate')orgPages[orgSel].rot=(orgPages[orgSel].rot+90)%360;if(a==='rotateAll')orgPages.forEach(p=>p.rot=(p.rot+90)%360);if(a==='delete'){if(orgPages.length===1)return toast('A PDF needs at least one page');orgPages.splice(orgSel,1);orgSel=Math.max(0,orgSel-1)}if(a==='left'&&orgSel>0){[orgPages[orgSel-1],orgPages[orgSel]]=[orgPages[orgSel],orgPages[orgSel-1]];orgSel--}if(a==='right'&&orgSel<orgPages.length-1){[orgPages[orgSel+1],orgPages[orgSel]]=[orgPages[orgSel],orgPages[orgSel+1]];orgSel++}renderOrg()}
+function pnText(fmt,i,total){const n=i+(parseInt($('pnStart').value)||1);const t=total+(parseInt($('pnStart').value)||1)-1;return fmt==='page'?`Page ${n}`:fmt==='nofn'?`${n} of ${t}`:fmt==='pagenofn'?`Page ${n} of ${t}`:String(n)}
+async function doOrganise(){if(!orgFile||!orgPages.length)return toast('Load a PDF first');try{const src=await PDFDocument.load(orgFile.buf.slice(0));const out=await PDFDocument.create();const font=await out.embedFont(StandardFonts.Helvetica);const wm=$('orgWmOn').checked,wmText=$('orgWmText').value||'CONFIDENTIAL',nums=$('orgNumbers').checked;const fmt=$('pnFormat').value,pos=$('pnPos').value,psize=+$('pnSize').value,skipFirst=$('pnSkipFirst').checked;for(let i=0;i<orgPages.length;i++){const [p]=await out.copyPages(src,[orgPages[i].orig]);if(orgPages[i].rot)p.setRotation(degrees((p.getRotation().angle+orgPages[i].rot)%360));out.addPage(p);const {width,height}=p.getSize();if(nums&&!(skipFirst&&i===0)){const label=pnText(fmt,i,orgPages.length);const tw=font.widthOfTextAtSize(label,psize);let x=width/2-tw/2,y=18;if(pos==='bl'){x=36}else if(pos==='br'){x=width-36-tw}else if(pos==='tc'){x=width/2-tw/2;y=height-26}else if(pos==='tl'){x=36;y=height-26}else if(pos==='tr'){x=width-36-tw;y=height-26}p.drawText(label,{x,y,size:psize,font,color:rgb(.4,.4,.4)})}if(wm)p.drawText(wmText,{x:width/4,y:height/2,size:36,font,color:rgb(.85,.85,.85),rotate:degrees(35),opacity:.45})}const bytes=await out.save();const blob=new Blob([bytes],{type:'application/pdf'});const name=orgFile.name.replace(/\.pdf$/i,'')+' — Organised';addDoc(name,'Organised',orgPages.length,blob);const url=URL.createObjectURL(blob);const s=$('orgSuccess');s.style.display='block';s.innerHTML=`✅ <b>Organised PDF saved!</b> ${orgPages.length} pages • ${fmt(blob.size)} • Original unchanged<br><a href="${url}" download="${esc(name)}.pdf"><b>⬇ Download organised PDF</b></a>`;toast('Organised PDF saved ✓')}catch(e){toast('Could not save — please try again')}}
+
+/* ---------- TEXT EXTRACTION (position-aware) ---------- */
+async function extractPdfText(buf){try{const pdf=await pdfjsLib.getDocument({data:buf.slice(0)}).promise;let out=[];for(let i=0;i<pdf.numPages;i++){const page=await pdf.getPage(i+1);const tc=await page.getTextContent();out.push('--- Page '+(i+1)+' ---\n'+tc.items.map(it=>it.str).join(' '))}return{pages:pdf.numPages,text:out.join('\n\n')}}catch(e){return{pages:0,text:''}}}
+async function pdfPagesItems(buf){const pdf=await pdfjsLib.getDocument({data:buf.slice(0)}).promise;const pages=[];for(let i=0;i<pdf.numPages;i++){const page=await pdf.getPage(i+1);const vp=page.getViewport({scale:1});const tc=await page.getTextContent();const items=tc.items.map(it=>({str:it.str,x:it.transform[4],y:it.transform[5],w:it.width,h:it.height||Math.abs(it.transform[3])||10})).filter(it=>it.str&&it.str.trim());pages.push({num:i+1,width:vp.width,height:vp.height,items})}return{pdf,pages}}
+function itemsToLines(items){const rows=[];const sorted=[...items].sort((a,b)=>a.y-b.y||a.x-b.x);for(const it of sorted){const tol=Math.max(3,(it.h||10)*.55);const row=rows.find(r=>Math.abs(r.y-it.y)<=tol);if(row){row.items.push(it);row.y=Math.min(row.y,it.y)}else rows.push({y:it.y,items:[it]})}return rows.sort((a,b)=>a.y-b.y).map(r=>{const its=r.items.sort((a,b)=>a.x-b.x);let line='';let lastX=null;for(const it of its){if(lastX!==null&&it.x-lastX>it.h*.9)line+=' ';line+=it.str;lastX=it.x+it.w}return line.trim()}).filter(Boolean)}
+function itemsToRows(items){const rows=[];const sorted=[...items].sort((a,b)=>a.y-b.y||a.x-b.x);for(const it of sorted){const tol=Math.max(3,(it.h||10)*.55);const row=rows.find(r=>Math.abs(r.y-it.y)<=tol);if(row){row.items.push(it);row.y=Math.min(row.y,it.y)}else rows.push({y:it.y,items:[it]})}return rows.sort((a,b)=>a.y-b.y).map(r=>r.items.sort((a,b)=>a.x-b.x))}
+function rowsToTable(pagesItems){const allRows=[];const starts=[];pagesItems.forEach(pg=>{pg.rows.forEach(r=>r.forEach(it=>starts.push(it.x)))});starts.sort((a,b)=>a-b);const cols=[];for(const x of starts){if(!cols.length||x-cols[cols.length-1]>14)cols.push(x)}if(!cols.length)return[];const aoa=[];pagesItems.forEach((pg,pi)=>{if(pi>0)aoa.push([]);pg.rows.forEach(r=>{const row=new Array(cols.length).fill('');r.forEach(it=>{let ci=0;for(let k=0;k<cols.length;k++)if(it.x>=cols[k]-7)ci=k;row[ci]=row[ci]?row[ci]+' '+it.str:it.str});aoa.push(row)})});return aoa}
+function toolProgress(on,text,pct){$('toolProgress').style.display=on?'block':'none';if(text)$('toolProgText').textContent=text;if(pct!=null)$('toolBar').style.width=pct+'%'}
+function dlLink(blob,name,label){return `<a href="${URL.createObjectURL(blob)}" download="${esc(name)}"><b>⬇ ${esc(label||name)}</b></a>`}
+function successBox(html){$('toolResult').innerHTML=`<div class="success">${html}</div>`}
+
+/* ---------- GENERIC TOOLS ---------- */
+$('toolInput').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;toolFile={name:f.name,size:f.size,buf:await f.arrayBuffer(),type:f.type};$('toolInfo').innerHTML=`<b>${esc(f.name)}</b> • ${fmt(f.size)} — ready`;$('toolResult').innerHTML='';e.target.value=''});
+async function doGenericTool(){if(!toolFile)return toast('Select a file first');const base=toolFile.name.replace(/\.[^.]+$/,'');const res=$('toolResult');res.innerHTML='';
+try{
+if(currentTool==='pdf-to-jpg'){toolProgress(true,'Rendering pages…',10);const pdf=await pdfjsLib.getDocument({data:toolFile.buf.slice(0)}).promise;let links='';for(let i=0;i<pdf.numPages;i++){const page=await pdf.getPage(i+1);const vp=page.getViewport({scale:1.6});const cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;await page.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;const url=cv.toDataURL('image/jpeg',.92);links+=`<br><a href="${url}" download="${esc(base)}-page-${i+1}.jpg"><b>⬇ ${esc(base)}-page-${i+1}.jpg</b></a>`;toolProgress(true,'Rendering page '+(i+1)+' of '+pdf.numPages+'…',Math.round(((i+1)/pdf.numPages)*100))}toolProgress(false);successBox(`✅ <b>Converted!</b> ${pdf.numPages} JPG image(s) ready.${links}`);toast('PDF to JPG complete ✓');return}
+if(currentTool==='repair'){toolProgress(true,'Trying a strict rebuild…',20);let done=null,how='';try{const src=await PDFDocument.load(toolFile.buf.slice(0));const out=await PDFDocument.create();const ps=await out.copyPages(src,src.getPageIndices());ps.forEach(p=>out.addPage(p));done={bytes:await out.save(),pages:out.getPageCount()};how='strict rebuild — the document structure was rebuilt and re-saved'}catch(e1){toolProgress(true,'Strict rebuild failed — trying a tolerant rebuild…',45);try{const src=await PDFDocument.load(toolFile.buf.slice(0),{ignoreEncryption:true,throwOnInvalidObject:false});const out=await PDFDocument.create();const ps=await out.copyPages(src,src.getPageIndices());ps.forEach(p=>out.addPage(p));done={bytes:await out.save(),pages:out.getPageCount()};how='tolerant rebuild — broken objects were skipped and the rest recovered'}catch(e2){toolProgress(true,'Structure is badly damaged — rebuilding visually from rendered pages…',65);try{const pdf=await pdfjsLib.getDocument({data:toolFile.buf.slice(0)}).promise;const{jsPDF}=window.jspdf;let doc=null;for(let i=0;i<pdf.numPages;i++){const page=await pdf.getPage(i+1);const vp1=page.getViewport({scale:1});const vp=page.getViewport({scale:2});const cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);await page.render({canvasContext:cx,viewport:vp}).promise;const data=cv.toDataURL('image/jpeg',.9);if(i===0)doc=new jsPDF({unit:'pt',format:[vp1.width,vp1.height],orientation:vp1.width>vp1.height?'landscape':'portrait'});else doc.addPage([vp1.width,vp1.height],vp1.width>vp1.height?'landscape':'portrait');doc.addImage(data,'JPEG',0,0,vp1.width,vp1.height)}done={blob:doc.output('blob'),pages:pdf.numPages};how='visual rebuild — pages were recovered as images because the file structure could not be parsed'}catch(e3){}}}
+toolProgress(false);if(!done){res.innerHTML=`<div class="warnbox">⚠️ <b>Repair could not recover this file.</b> All three passes failed — the file may not be a PDF, or the damage is too severe. No output was created.</div>`;return}const blob=done.blob||new Blob([done.bytes],{type:'application/pdf'});const nm=base+' — Repaired';addDoc(nm,'Converted',done.pages,blob);successBox(`✅ <b>Repair finished</b> (${how}).<br>${done.pages} pages • ${fmt(blob.size)}<br>${dlLink(blob,nm+'.pdf')} • Saved to My Documents`);toast('Repair complete ✓');return}
+if(currentTool==='ocr'){if(!window.Tesseract)throw new Error('OCR engine failed to load');const lang=$('ocrLang').value;const scope=$('ocrScope').value;toolProgress(true,'Loading OCR engine & '+lang+' language data…',5);const pdf=await pdfjsLib.getDocument({data:toolFile.buf.slice(0)}).promise;const src=await PDFDocument.load(toolFile.buf.slice(0),{ignoreEncryption:true});const out=await PDFDocument.create();const cps=await out.copyPages(src,src.getPageIndices());cps.forEach(p=>out.addPage(p));const font=await out.embedFont(StandardFonts.Helvetica);const total=scope==='first'?1:pdf.numPages;let wordsTotal=0;for(let i=0;i<total;i++){const page=await pdf.getPage(i+1);const scale=2;const vp=page.getViewport({scale});const cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);await page.render({canvasContext:cx,viewport:vp}).promise;const result=await Tesseract.recognize(cv,lang,{logger:m=>{if(m.status==='recognizing text')toolProgress(true,'OCR page '+(i+1)+' of '+total+' — '+Math.round(m.progress*100)+'%',Math.round(((i+m.progress)/total)*100))}});const data=result.data;const outPage=out.getPage(i);const ph=outPage.getSize().height;const units=[];if(data.words&&data.words.length)data.words.forEach(w=>{if(w.text&&w.text.trim())units.push({t:w.text,x0:w.bbox.x0,y0:w.bbox.y0,x1:w.bbox.x1,y1:w.bbox.y1})});else if(data.lines)data.lines.forEach(l=>{if(l.text&&l.text.trim())units.push({t:l.text,x0:l.bbox.x0,y0:l.bbox.y0,x1:l.bbox.x1,y1:l.bbox.y1})});for(const u of units){const size=Math.max(4,(u.y1-u.y0)/scale);try{outPage.drawText(u.t.replace(/[^\x20-\x7E\u00A0-\u024F\u0900-\u097F\u0600-\u06FF]/g,''),{x:u.x0/scale,y:ph-u.y1/scale,size,font,opacity:0})}catch(e){}wordsTotal++}toolProgress(true,'Page '+(i+1)+' done — '+wordsTotal+' text items placed',Math.round(((i+1)/total)*100))}const bytes=await out.save();const blob=new Blob([bytes],{type:'application/pdf'});const nm=base+' — Searchable (OCR)';addDoc(nm,'Converted',total,blob);toolProgress(false);successBox(`✅ <b>OCR complete!</b> ${wordsTotal} recognised text items were added as an invisible layer over ${total} page(s) — the PDF is now searchable and its text can be selected and copied.<br>${dlLink(blob,nm+'.pdf')} • Saved to My Documents`);toast('OCR complete ✓');return}
+if(currentTool==='pdf-to-word'){toolProgress(true,'Extracting text…',30);const{pages}=await pdfPagesItems(toolFile.buf);const paras=[];pages.forEach((pg,pi)=>{if(pi>0)paras.push(null);itemsToLines(pg.items).forEach(l=>paras.push(l))});toolProgress(true,'Building .docx…',70);const xe=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');const body=paras.map(p=>p===null?'<w:p><w:r><w:br w:type="page"/></w:r></w:p>':`<w:p><w:r><w:t xml:space="preserve">${xe(p)}</w:t></w:r></w:p>`).join('');const docXml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+body+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134"/></w:sectPr></w:body></w:document>';const zip=new JSZip();zip.file('[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');zip.folder('_rels').file('.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');zip.folder('word').file('document.xml',docXml);const blob=await zip.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});toolProgress(false);successBox(`✅ <b>Converted!</b> A real .docx with the text of ${pages.length} page(s).${paras.filter(Boolean).length?'':' (No text layer found — this PDF looks like scanned images; run OCR PDF first.)'}<br>${dlLink(blob,base+'.docx')}`);toast('PDF to Word complete ✓');return}
+if(currentTool==='pdf-to-ppt'){toolProgress(true,'Extracting text…',30);const{pages}=await pdfPagesItems(toolFile.buf);const pptx=new PptxGenJS();pptx.defineLayout({name:'W',width:13.33,height:7.5});pptx.layout='W';pages.forEach(pg=>{const lines=itemsToLines(pg.items);const slide=pptx.addSlide();const title=lines[0]||('Page '+pg.num);const bodyT=lines.slice(1).join('\n');slide.addText(title,{x:.6,y:.4,w:12.1,h:1,fontSize:26,bold:true,color:'0A1931'});if(bodyT)slide.addText(bodyT,{x:.6,y:1.6,w:12.1,h:5.4,fontSize:15,color:'1E2430',valign:'top'});slide.addText('Page '+pg.num,{x:12.2,y:7.05,w:.8,h:.3,fontSize:10,color:'5B6472',align:'right'})});let blob;try{blob=await pptx.write({outputType:'blob'})}catch(e){await pptx.writeFile({fileName:base+'.pptx'});toolProgress(false);successBox(`✅ <b>Converted!</b> ${pages.length} slide(s) — the .pptx download has started.`);return}toolProgress(false);successBox(`✅ <b>Converted!</b> A real .pptx with ${pages.length} slide(s), one per page, with editable text.<br>${dlLink(blob,base+'.pptx')}`);toast('PDF to PowerPoint complete ✓');return}
+if(currentTool==='pdf-to-excel'){toolProgress(true,'Detecting tables…',30);const{pages}=await pdfPagesItems(toolFile.buf);const pgRows=pages.map(pg=>({rows:itemsToRows(pg.items)}));const aoa=rowsToTable(pgRows);toolProgress(true,'Building .xlsx…',75);const wb=XLSX.utils.book_new();const ws=XLSX.utils.aoa_to_sheet(aoa.length?aoa:[['(No text found — this PDF looks like scanned images. Run OCR PDF first.)']]);XLSX.utils.book_append_sheet(wb,ws,'Extracted');const out=XLSX.write(wb,{bookType:'xlsx',type:'array'});const blob=new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});toolProgress(false);successBox(`✅ <b>Converted!</b> A real .xlsx spreadsheet with ${aoa.length} detected row(s) from ${pages.length} page(s).<br>${dlLink(blob,base+'.xlsx')}`);toast('PDF to Excel complete ✓');return}
+if(currentTool==='pdf-to-html'){const{pages,text}=await extractPdfText(toolFile.buf);const body=text.split(/\n{2,}/).map(b=>{const m=b.match(/^--- Page (\d+) ---\n?([\s\S]*)$/);return m?`<section><h2>Page ${m[1]}</h2><p>${esc(m[2].trim()).replace(/\n/g,'<br>')}</p></section>`:`<p>${esc(b)}</p>`}).join('\n');const html='<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><title>'+esc(base)+'</title><style>body{font-family:Georgia,serif;max-width:760px;margin:40px auto;padding:0 20px;line-height:1.7;color:#1E2430}h1{font-size:26px}h2{font-size:15px;color:#5B6472;border-top:1px solid #E6E8EF;padding-top:18px;margin-top:28px}</style></head><body><h1>'+esc(base)+'</h1>'+(body||'<p>(No selectable text found — this PDF appears to be scanned images.)</p>')+'</body></html>';const blob=new Blob([html],{type:'text/html'});successBox(`✅ <b>Converted!</b> ${pages} page(s) turned into one HTML file.<br>${dlLink(blob,base+'.html')}`);toast('PDF to HTML complete ✓');return}
+if(currentTool==='word-to-pdf'){if(/\.doc$/i.test(toolFile.name)){$('toolResult').innerHTML=`<div class="warnbox">⚠️ <b>Legacy .doc files are not supported.</b> Open the file in Word or Google Docs and save it as <b>.docx</b>, then convert it here — no file was created.</div>`;return}if(!window.mammoth)throw new Error('Word converter failed to load');toolProgress(true,'Extracting document content…',30);const result=await mammoth.convertToHtml({arrayBuffer:toolFile.buf.slice(0)});toolProgress(true,'Laying out PDF…',60);const blob=await htmlToPdfBlob(result.value,base);toolProgress(false);addDoc(base,'Converted',blob._pages||1,blob);successBox(`✅ <b>Converted!</b> Your Word document\u2019s text, headings and tables are now a PDF (${fmt(blob.size)}).<br>${dlLink(blob,base+'.pdf')} • Saved to My Documents`);toast('Word to PDF complete ✓');return}
+if(currentTool==='ppt-to-pdf'){if(/\.ppt$/i.test(toolFile.name)){$('toolResult').innerHTML=`<div class="warnbox">⚠️ <b>Legacy .ppt files are not supported.</b> Open the file in PowerPoint or Google Slides and save it as <b>.pptx</b>, then convert it here — no file was created.</div>`;return}toolProgress(true,'Reading slides…',25);const zip=await JSZip.loadAsync(toolFile.buf.slice(0));const slideFiles=Object.keys(zip.files).filter(n=>/^ppt\/slides\/slide\d+\.xml$/.test(n)).sort((a,b)=>parseInt(a.match(/(\d+)\.xml/)[1])-parseInt(b.match(/(\d+)\.xml/)[1]));if(!slideFiles.length)throw new Error('No slides found in that file');const{jsPDF}=window.jspdf;const doc=new jsPDF({unit:'pt',format:[960,540],orientation:'landscape'});for(let i=0;i<slideFiles.length;i++){const xml=await zip.file(slideFiles[i]).async('string');const dom=new DOMParser().parseFromString(xml,'text/xml');const paras=[...dom.getElementsByTagName('a:p')].map(p=>[...p.getElementsByTagName('a:t')].map(t=>t.textContent).join('')).filter(t=>t.trim());if(i>0)doc.addPage([960,540],'landscape');doc.setFillColor(255,255,255);doc.rect(0,0,960,540,'F');let y=70;paras.forEach((t,pi)=>{if(pi===0){doc.setFont('helvetica','bold');doc.setFontSize(26);doc.setTextColor(10,25,49)}else{doc.setFont('helvetica','normal');doc.setFontSize(14);doc.setTextColor(30,36,48)}const lines=doc.splitTextToSize(t,840);for(const ln of lines){if(y>500){break}doc.text(ln,60,y);y+=pi===0?34:21}if(pi===0)y+=14});doc.setFontSize(10);doc.setTextColor(120,120,120);doc.text('Slide '+(i+1)+' of '+slideFiles.length,880,520);toolProgress(true,'Slide '+(i+1)+' of '+slideFiles.length+'…',25+Math.round(((i+1)/slideFiles.length)*70))}const blob=doc.output('blob');toolProgress(false);addDoc(base,'Converted',slideFiles.length,blob);successBox(`✅ <b>Converted!</b> ${slideFiles.length} slide(s) → ${slideFiles.length} PDF page(s) with the slide text.<br>${dlLink(blob,base+'.pdf')} • Saved to My Documents`);toast('PowerPoint to PDF complete ✓');return}
+if(currentTool==='excel-to-pdf'){toolProgress(true,'Reading spreadsheet…',25);const wb=XLSX.read(toolFile.buf.slice(0),{type:'array'});const{jsPDF}=window.jspdf;let doc=null,pageCount=0;wb.SheetNames.forEach((sn,si)=>{const aoa=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:''});const rows=aoa.filter(r=>r.some(c=>String(c).trim()!==''));const cols=Math.max(1,...rows.map(r=>r.length));const landscape=cols>6;const pw=landscape?842:595,ph=landscape?595:842;if(!doc)doc=new jsPDF({unit:'pt',format:[pw,ph],orientation:landscape?'landscape':'portrait'});else doc.addPage([pw,ph],landscape?'landscape':'portrait');pageCount++;doc.setFont('helvetica','bold');doc.setFontSize(15);doc.setTextColor(10,25,49);doc.text(sn.slice(0,60),40,44);const availW=pw-80;const widths=[];for(let c=0;c<cols;c++){let mx=4;rows.forEach(r=>{mx=Math.max(mx,String(r[c]??'').length)});widths.push(mx)}const tot=widths.reduce((a,b)=>a+b,0);const colW=widths.map(w=>Math.max(34,availW*w/tot));let y=60;doc.setFontSize(8.5);rows.forEach((r,ri)=>{const cells=r.map((c,ci)=>doc.splitTextToSize(String(c??''),colW[ci]-6));const rh=Math.max(14,Math.max(...cells.map(l=>l.length))*10+4);if(y+rh>ph-36){doc.addPage([pw,ph],landscape?'landscape':'portrait');pageCount++;y=44}let x=40;doc.setFont('helvetica',ri===0?'bold':'normal');doc.setTextColor(30,36,48);cells.forEach((lines,ci)=>{doc.setDrawColor(210,214,224);doc.rect(x,y,colW[ci],rh);lines.forEach((ln,li)=>doc.text(ln,x+3,y+11+li*10));x+=colW[ci]});y+=rh});toolProgress(true,'Sheet '+(si+1)+' of '+wb.SheetNames.length+'…',25+Math.round(((si+1)/wb.SheetNames.length)*70))});const blob=doc.output('blob');blob._pages=pageCount;toolProgress(false);addDoc(base,'Converted',pageCount,blob);successBox(`✅ <b>Converted!</b> ${wb.SheetNames.length} sheet(s) laid out as PDF tables (${pageCount} page(s)).<br>${dlLink(blob,base+'.pdf')} • Saved to My Documents`);toast('Excel to PDF complete ✓');return}
+if(currentTool==='html-to-pdf'){const raw=new TextDecoder().decode(toolFile.buf);toolProgress(true,'Laying out PDF…',40);const blob=await htmlToPdfBlob(raw,base);toolProgress(false);addDoc(base,'Converted',blob._pages||1,blob);successBox(`✅ <b>Converted!</b> The HTML content is now a paginated PDF (${fmt(blob.size)}).<br>${dlLink(blob,base+'.pdf')} • Saved to My Documents`);toast('HTML to PDF complete ✓');return}
+if(currentTool==='unlock'){const pw=$('unlockPw')?$('unlockPw').value:'';toolProgress(true,'Opening PDF…',40);let out=null,how='';try{const src=await PDFDocument.load(toolFile.buf.slice(0));out=await PDFDocument.create();const ps=await out.copyPages(src,src.getPageIndices());ps.forEach(p=>out.addPage(p));how='the file only had print/copy restrictions, which the clean re-save removed'}catch(e){if(!pw){toolProgress(false);$('toolResult').innerHTML=`<div class="warnbox">🔒 <b>This PDF has an open password.</b> Type the password you know in the field above and run Unlock again — it is used only on your device. No file was created.</div>`;return}try{const src=await PDFDocument.load(toolFile.buf.slice(0),{password:pw});out=await PDFDocument.create();const ps=await out.copyPages(src,src.getPageIndices());ps.forEach(p=>out.addPage(p));how='opened with your password and re-saved without encryption'}catch(e2){toolProgress(false);$('toolResult').innerHTML=`<div class="warnbox">⚠️ <b>That password did not open the PDF.</b> Check it and try again — no file was created.</div>`;return}}const bytes=await out.save();const blob=new Blob([bytes],{type:'application/pdf'});const nm=base+' — Unlocked';addDoc(nm,'Converted',out.getPageCount(),blob);toolProgress(false);successBox(`✅ <b>Unlocked!</b> ${how}.<br>${out.getPageCount()} pages • ${fmt(blob.size)}<br>${dlLink(blob,nm+'.pdf')} • Saved to My Documents`);toast('PDF unlocked ✓');return}
+if(currentTool==='protect'){const pw=$('toolText').value.trim();if(!pw)return toast('Enter a password to set first');const owner=($('protOwner')&&$('protOwner').value.trim())||pw;toolProgress(true,'Encrypting with AES-256…',50);const doc=await PDFDocument.load(toolFile.buf.slice(0),{ignoreEncryption:true});if(typeof doc.encrypt!=='function')throw new Error('Encryption engine unavailable');doc.encrypt({userPassword:pw,ownerPassword:owner,permissions:{printing:$('protPrint').checked?'highResolution':false,copying:$('protCopy').checked,modifying:false,annotating:false,fillingForms:false,contentAccessibility:true,documentAssembly:false},algorithm:'AES-256'});const bytes=await doc.save();const blob=new Blob([bytes],{type:'application/pdf'});const nm=base+' — Protected';addDoc(nm,'Converted',doc.getPageCount(),blob);toolProgress(false);successBox(`✅ <b>Protected!</b> “${esc(nm)}.pdf” is encrypted with AES-256 — it will ask for your password before opening. Smart PDF has <b>not</b> stored the password anywhere.<br>${dlLink(blob,nm+'.pdf')} • Saved to My Documents`);toast('PDF protected ✓');return}
+if(currentTool==='pdf-to-pdfa'){const conf=$('pdfaConf').value;toolProgress(true,'Converting to PDF/A-'+conf+'…',50);const doc=await PDFDocument.load(toolFile.buf.slice(0),{ignoreEncryption:true});if(typeof doc.convertToPDFA!=='function')throw new Error('PDF/A engine unavailable');doc.convertToPDFA({conformance:conf});const bytes=await doc.save();const blob=new Blob([bytes],{type:'application/pdf'});const nm=base+' — PDF-A';addDoc(nm,'Converted',doc.getPageCount(),blob);toolProgress(false);successBox(`✅ <b>Converted to PDF/A-${conf}!</b> The sRGB output intent and PDF/A identification metadata were added and the file re-saved (${fmt(blob.size)}). For regulated archives, validate with veraPDF — full compliance also needs every font embedded.<br>${dlLink(blob,nm+'.pdf')} • Saved to My Documents`);toast('PDF/A conversion complete ✓');return}
+if(currentTool==='watermark'){const src=await PDFDocument.load(toolFile.buf.slice(0));const out=await PDFDocument.create();const ps=await out.copyPages(src,src.getPageIndices());ps.forEach(p=>out.addPage(p));const pos=$('wmPos').value,op=(+$('wmOpacity').value)/100;const pagesArr=out.getPages();if(wmMode==='image'){if(!wmImgSrc)return toast('Choose a watermark image first');const isPng=wmImgSrc.startsWith('data:image/png');const img=await (isPng?out.embedPng(wmImgSrc):out.embedJpg(wmImgSrc));const iw=150,ih=150*img.height/img.width;const place=(p,x,y,o)=>p.drawImage(img,{x,y,width:iw,height:ih,opacity:o});pagesArr.forEach(p=>{const{width,height}=p.getSize();if(pos==='tile'){for(let x=20;x<width-40;x+=190)for(let y=20;y<height-40;y+=190)place(p,x,y,op)}else if(pos==='center')place(p,width/2-iw/2,height/2-ih/2,op);else if(pos==='tl')place(p,36,height-ih-36,op);else if(pos==='tr')place(p,width-iw-36,height-ih-36,op);else if(pos==='bl')place(p,36,36,op);else if(pos==='br')place(p,width-iw-36,36,op);else place(p,width/2-iw/2,height/2-ih/2,op)})}else{const txt=$('toolText').value.trim();if(!txt)return toast('Enter the watermark text first');const bold=await out.embedFont(StandardFonts.HelveticaBold);pagesArr.forEach(p=>{const{width,height}=p.getSize();const size=pos==='diagonal'||pos==='tile'?42:20;const tw=bold.widthOfTextAtSize(txt,size);const draw=(x,y,rot)=>p.drawText(txt,{x,y,size,font:bold,color:rgb(.55,.58,.65),rotate:degrees(rot),opacity:op});if(pos==='diagonal')draw(width/2-tw/2.6,height/2,35);else if(pos==='tile'){for(let x=10;x<width;x+=tw+70)for(let y=40;y<height;y+=170)draw(x,y,35)}else if(pos==='center')draw(width/2-tw/2,height/2,0);else if(pos==='tl')draw(36,height-52,0);else if(pos==='tr')draw(width-tw-36,height-52,0);else if(pos==='bl')draw(36,36,0);else draw(width-tw-36,36,0)})}const bytes=await out.save();const blob=new Blob([bytes],{type:'application/pdf'});const nm=base+' — Watermarked';addDoc(nm,'Converted',out.getPageCount(),blob);successBox(`✅ <b>Watermark added!</b> ${out.getPageCount()} pages • ${fmt(blob.size)} • Original unchanged<br>${dlLink(blob,nm+'.pdf')} • Saved to My Documents`);toast('Watermark saved ✓');return}
+if(currentTool==='sign-pdf'){const sig=await getSignaturePNG();if(!sig)return;const src=await PDFDocument.load(toolFile.buf.slice(0));const out=await PDFDocument.create();const ps=await out.copyPages(src,src.getPageIndices());ps.forEach(p=>out.addPage(p));const img=await out.embedPng(sig);const W=+$('sigSize').value;const H=W*img.height/img.width;const pos=$('sigPos').value,which=$('sigPage').value;const targets=which==='all'?out.getPages():which==='first'?[out.getPage(0)]:[out.getPage(out.getPageCount()-1)];targets.forEach(p=>{const{width,height}=p.getSize();let x=width-W-48,y=40;if(pos==='bl'){x=48}else if(pos==='tr'){x=width-W-48;y=height-H-40}else if(pos==='tl'){x=48;y=height-H-40}else if(pos==='bc'){x=width/2-W/2}p.drawImage(img,{x,y,width:W,height:H});if(pos==='br'||pos==='bl'||pos==='bc')p.drawLine({start:{x,y:y-6},end:{x:x+W,y:y-6},thickness:.8,color:rgb(.4,.4,.45)})});const bytes=await out.save();const blob=new Blob([bytes],{type:'application/pdf'});const nm=base+' — Signed';addDoc(nm,'Converted',out.getPageCount(),blob);successBox(`✅ <b>Signed!</b> Your signature was placed on ${targets.length} page(s) • ${fmt(blob.size)} • Original unchanged<br>${dlLink(blob,nm+'.pdf')} • Saved to My Documents`);toast('Signed PDF saved ✓');return}
+}catch(e){toolProgress(false);toast('Could not process that file — it may be protected or damaged')}}
+async function getSignaturePNG(){if(sigMode==='draw'){if(!sigDrawn){toast('Draw your signature on the pad first');return null}return $('sigPad').toDataURL('image/png')}if(sigMode==='upload'){if(!sigImgSrc){toast('Upload a signature image first');return null}return sigImgSrc}const name=$('sigName').value.trim();if(!name){toast('Type your name first');return null}const cv=document.createElement('canvas');cv.width=640;cv.height=200;const x=cv.getContext('2d');x.font='italic 700 84px "Segoe Script","Brush Script MT",cursive';x.fillStyle='#14213D';x.textBaseline='middle';x.fillText(name,20,105);return cv.toDataURL('image/png')}
+/* HTML / mammoth output → paginated PDF */
+async function htmlToPdfBlob(html,title){const dom=new DOMParser().parseFromString(html,'text/html');const blocks=[];const walk=node=>{for(const el of node.children){const tag=el.tagName.toLowerCase();if(tag==='table'){const rows=[...el.querySelectorAll('tr')].map(tr=>[...tr.children].map(td=>td.textContent.trim()));blocks.push({t:'table',rows})}else if(tag==='ul'||tag==='ol'){[...el.children].forEach(li=>blocks.push({t:'li',text:li.textContent.trim()}))}else if(/^h[1-6]$/.test(tag)){blocks.push({t:'h',level:+tag[1],text:el.textContent.trim()})}else if(tag==='p'||tag==='div'||tag==='blockquote'){if(el.querySelector('table,p,ul,ol,h1,h2,h3,h4,h5,h6'))walk(el);else{const tx=el.textContent.trim();if(tx)blocks.push({t:'p',text:tx})}}else walk(el)}};walk(dom.body);const{jsPDF}=window.jspdf;const doc=new jsPDF({unit:'pt',format:'a4'});const pw=595,ph=842,M=48;let y=64,pages=1;const newPage=()=>{doc.addPage();pages++;y=64};const wrap=(text,size,bold)=>{doc.setFont('helvetica',bold?'bold':'normal');doc.setFontSize(size);return doc.splitTextToSize(text,pw-M*2)};const para=(text,size,bold,lh)=>{for(const ln of wrap(text,size,bold)){if(y>ph-56){newPage();doc.setFont('helvetica',bold?'bold':'normal');doc.setFontSize(size)}doc.text(ln,M,y);y+=lh}};doc.setFont('helvetica','bold');doc.setFontSize(19);doc.setTextColor(10,25,49);doc.text(String(title||'Document').slice(0,55),M,y);y+=30;doc.setTextColor(30,36,48);for(const b of blocks){if(b.t==='h'){y+=6;para(b.text,b.level===1?16:b.level===2?14:12.5,true,b.level===1?22:19);y+=4}else if(b.t==='li'){para('•  '+b.text,11,false,15.5)}else if(b.t==='table'){const rows=b.rows.filter(r=>r.length);if(!rows.length)continue;const cols=Math.max(...rows.map(r=>r.length));const colW=(pw-M*2)/cols;doc.setFontSize(9);for(const r of rows){const cells=[];let rh=13;for(let c=0;c<cols;c++){const lines=doc.splitTextToSize(String(r[c]||''),colW-6);cells.push(lines);rh=Math.max(rh,lines.length*10.5+3)}if(y+rh>ph-56)newPage();let x=M;doc.setFont('helvetica','normal');doc.setFontSize(9);cells.forEach((lines,c)=>{doc.setDrawColor(205,210,220);doc.rect(x,y-9.5,colW,rh);lines.forEach((ln,li)=>doc.text(ln,x+3,y+li*10.5));x+=colW});y+=rh+4}y+=6}else para(b.text,11,false,15.5)}const blob=doc.output('blob');blob._pages=pages;return blob}
+
+/* ---------- EDIT PDF (real editor) ---------- */
+let editFile=null,editPdf=null,editPage=0,editEls={},editMode='text',editImgData=null,editBase=null;
+$('editInput').addEventListener('change',async e=>{const f=e.target.files[0];if(f)acceptEdit({name:f.name,buf:await f.arrayBuffer()});e.target.value=''});
+$('editImgInput').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{editImgData=r.result;toast('Image ready — tap on the page to place it')};r.readAsDataURL(f)});
+async function acceptEdit(f){editFile=f;editPage=0;editEls={};try{editPdf=await pdfjsLib.getDocument({data:f.buf.slice(0)}).promise;$('editInfo').innerHTML=`<b>${esc(f.name)}</b> • ${editPdf.numPages} pages — ready to edit`;$('editTools').style.display='block';await renderEditPage()}catch(e){toast('Could not open that PDF')}}
+function pickEditMode(el){document.querySelectorAll('[data-emode]').forEach(x=>x.classList.remove('on'));el.classList.add('on');editMode=el.dataset.emode;$('editImgWrap').style.display=editMode==='image'?'block':'none';$('editTextWrap').style.display=editMode==='text'?'block':'none';$('editHint').textContent={'text':'Text mode: type your text, then tap on the page where it should go.','image':'Image mode: choose an image file, then tap on the page to place it (about 160 pt wide).','rect':'Shape mode: drag on the page to draw a rectangle outline.','highlight':'Highlight mode: drag on the page to lay a translucent highlight.'}[editMode]}
+async function renderEditPage(){if(!editPdf)return;const page=await editPdf.getPage(editPage+1);const vp1=page.getViewport({scale:1});const scale=Math.min(760/vp1.width,1.6);const vp=page.getViewport({scale});const cv=$('editCanvas');cv.width=vp.width;cv.height=vp.height;await page.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;editBase={w:vp1.width,h:vp1.height,scale};$('editPageLabel').textContent='Page '+(editPage+1)+' of '+editPdf.numPages;drawEditEls();renderEditEls()}
+function drawEditEls(){if(!editBase)return;const cv=$('editCanvas'),x=cv.getContext('2d');const s=editBase.scale;(editEls[editPage]||[]).forEach(el=>{if(el.kind==='text'){x.font='700 '+(el.size*s)+'px sans-serif';x.fillStyle=el.color;x.fillText(el.text,el.x*s,(el.y+el.size)*s)}else if(el.kind==='rect'){x.strokeStyle=el.color;x.lineWidth=2;x.strokeRect(el.x*s,el.y*s,el.w*s,el.h*s)}else if(el.kind==='highlight'){x.fillStyle='rgba(255,235,59,.45)';x.fillRect(el.x*s,el.y*s,el.w*s,el.h*s)}else if(el.kind==='image'&&el._img){x.drawImage(el._img,el.x*s,el.y*s,el.w*s,el.h*s)}})}
+function renderEditEls(){const list=editEls[editPage]||[];$('editEls').innerHTML=list.map((el,i)=>`<div class="file-row"><div class="file-badge" style="background:var(--navy)">${el.kind==='text'?'Aa':el.kind==='image'?'🖼':el.kind==='rect'?'▭':'🖍'}</div><div style="flex:1;min-width:0"><b>${el.kind==='text'?esc(el.text):el.kind[0].toUpperCase()+el.kind.slice(1)}</b><span>Page ${editPage+1} • at ${Math.round(el.x)}, ${Math.round(el.y)} pt</span></div><button class="mini-btn" style="flex:0 0 44px" onclick="editDel(${i})">✕</button></div>`).join('')}
+function editDel(i){editEls[editPage].splice(i,1);redrawEditStage()}
+async function redrawEditStage(){await renderEditPage()}
+function editNav(d){if(!editPdf)return;editPage=Math.min(editPdf.numPages-1,Math.max(0,editPage+d));renderEditPage()}
+function editUndo(){if(editEls[editPage]&&editEls[editPage].length){editEls[editPage].pop();redrawEditStage()}}
+function editClearPage(){editEls[editPage]=[];redrawEditStage()}
+(function(){const cv=$('editCanvas');let drag=null;const pos=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/editBase.scale,y:(e.clientY-r.top)/editBase.scale}};cv.addEventListener('pointerdown',e=>{if(!editBase)return;const p=pos(e);if(editMode==='text'){const t=$('editText').value.trim();if(!t)return toast('Type the text first');(editEls[editPage]=editEls[editPage]||[]).push({kind:'text',text:t,x:p.x,y:p.y,size:+$('editSize').value||16,color:$('editColor').value});redrawEditStage()}else if(editMode==='image'){if(!editImgData)return toast('Choose an image file first');const img=new Image();img.onload=()=>{const w=160,h=160*img.height/img.width;(editEls[editPage]=editEls[editPage]||[]).push({kind:'image',src:editImgData,x:p.x,y:p.y,w,h,_img:img});redrawEditStage()};img.src=editImgData}else{drag={x0:p.x,y0:p.y};cv.setPointerCapture(e.pointerId)}});cv.addEventListener('pointerup',e=>{if(!drag||!editBase)return;const p=pos(e);const x=Math.min(drag.x0,p.x),y=Math.min(drag.y0,p.y),w=Math.abs(p.x-drag.x0),h=Math.abs(p.y-drag.y0);drag=null;if(w<4||h<4)return;(editEls[editPage]=editEls[editPage]||[]).push(editMode==='highlight'?{kind:'highlight',x,y,w,h}:{kind:'rect',x,y,w,h,color:$('editColor').value});redrawEditStage()})})();
+function hexRgb(hex){const n=parseInt(hex.slice(1),16);return rgb(((n>>16)&255)/255,((n>>8)&255)/255,(n&255)/255)}
+async function doEditSave(){if(!editFile)return toast('Load a PDF first');const total=Object.values(editEls).reduce((a,l)=>a+l.length,0);if(!total)return toast('Add at least one text, image, shape or highlight first');try{const src=await PDFDocument.load(editFile.buf.slice(0));const out=await PDFDocument.create();const ps=await out.copyPages(src,src.getPageIndices());ps.forEach(p=>out.addPage(p));const font=await out.embedFont(StandardFonts.HelveticaBold);for(const pi of Object.keys(editEls)){const p=out.getPage(+pi);const{width,height}=p.getSize();for(const el of editEls[pi]){if(el.kind==='text'){p.drawText(el.text.slice(0,120),{x:el.x,y:height-el.y-el.size,size:el.size,font,color:hexRgb(el.color)})}else if(el.kind==='rect'){p.drawRectangle({x:el.x,y:height-el.y-el.h,width:el.w,height:el.h,borderColor:hexRgb(el.color),borderWidth:2})}else if(el.kind==='highlight'){p.drawRectangle({x:el.x,y:height-el.y-el.h,width:el.w,height:el.h,color:rgb(1,.92,.23),opacity:.45})}else if(el.kind==='image'){const isPng=el.src.startsWith('data:image/png');const img=await (isPng?out.embedPng(el.src):out.embedJpg(el.src));p.drawImage(img,{x:el.x,y:height-el.y-el.h,width:el.w,height:el.h})}}}const bytes=await out.save();const blob=new Blob([bytes],{type:'application/pdf'});const nm=editFile.name.replace(/\.pdf$/i,'')+' — Edited';addDoc(nm,'Edited',out.getPageCount(),blob);$('editResult').innerHTML=`<div class="success">✅ <b>Edited PDF saved!</b> ${total} element(s) added • ${out.getPageCount()} pages • ${fmt(blob.size)} • Original unchanged<br>${dlLink(blob,nm+'.pdf')} • Saved to My Documents</div>`;toast('Edited PDF saved ✓')}catch(e){toast('Could not save the edited PDF')}}
+
+/* ---------- REDACT PDF ---------- */
+let redactFile=null,redactPdf=null,redactPage=0,redactBoxes={},redactItems={};
+$('redactInput').addEventListener('change',async e=>{const f=e.target.files[0];if(f)acceptRedact({name:f.name,buf:await f.arrayBuffer()});e.target.value=''});
+async function acceptRedact(f){redactFile=f;redactPage=0;redactBoxes={};redactItems={};try{const{pdf,pages}=await pdfPagesItems(f.buf);redactPdf=pdf;pages.forEach(pg=>redactItems[pg.num-1]=pg);$('redactInfo').innerHTML=`<b>${esc(f.name)}</b> • ${pdf.numPages} pages — ready`;$('redactTools').style.display='block';redactCountUpdate();await renderRedactPage()}catch(e){toast('Could not open that PDF')}}
+async function renderRedactPage(){if(!redactPdf)return;const page=await redactPdf.getPage(redactPage+1);const vp1=page.getViewport({scale:1});const scale=Math.min(760/vp1.width,1.6);const vp=page.getViewport({scale});const cv=$('redactCanvas');cv.width=vp.width;cv.height=vp.height;await page.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;const x=cv.getContext('2d');x.fillStyle='#000';(redactBoxes[redactPage]||[]).forEach(b=>x.fillRect(b.x*scale,b.y*scale,b.w*scale,b.h*scale));$('redactPageLabel').textContent='Page '+(redactPage+1)+' of '+redactPdf.numPages}
+function redactNav(d){if(!redactPdf)return;redactPage=Math.min(redactPdf.numPages-1,Math.max(0,redactPage+d));renderRedactPage()}
+function redactCountUpdate(){const n=Object.values(redactBoxes).reduce((a,l)=>a+l.length,0);$('redactCount').textContent=n?`${n} redaction box(es) marked. Press “Apply redactions & save” when ready.`:'No redactions yet. Search for text above, or drag a box directly on the page preview.'}
+function redactFind(){const term=$('redactTerm').value.trim().toLowerCase();if(!term)return toast('Type the text to find first');let found=0;Object.keys(redactItems).forEach(pi=>{const pg=redactItems[pi];pg.items.forEach(it=>{if(it.str.toLowerCase().includes(term)){const pad=2;(redactBoxes[pi]=redactBoxes[pi]||[]).push({x:it.x-pad,y:it.y-it.h-pad,w:it.w+pad*2,h:it.h*1.5+pad});found++}})});if(!found)toast('No matches found — note scanned PDFs have no text layer');else toast(found+' match(es) marked ✓');redactCountUpdate();renderRedactPage()}
+function redactUndo(){if(redactBoxes[redactPage]&&redactBoxes[redactPage].length){redactBoxes[redactPage].pop();redactCountUpdate();renderRedactPage()}}
+function redactClear(){redactBoxes={};redactCountUpdate();renderRedactPage()}
+(function(){const cv=$('redactCanvas');let drag=null;const scaleOf=()=>cv.width/(redactItems[redactPage]?redactItems[redactPage].width:cv.width);cv.addEventListener('pointerdown',e=>{if(!redactPdf)return;const r=cv.getBoundingClientRect();drag={cx:e.clientX-r.left,cy:e.clientY-r.top};cv.setPointerCapture(e.pointerId)});cv.addEventListener('pointerup',e=>{if(!drag)return;const r=cv.getBoundingClientRect();const sx=cv.width/r.width,sy=cv.height/r.height;const pg=redactItems[redactPage];const k=pg.width/cv.width;const x1=drag.cx*sx*k,y1=drag.cy*sy*k,x2=(e.clientX-r.left)*sx*k,y2=(e.clientY-r.top)*sy*k;drag=null;const x=Math.min(x1,x2),y=Math.min(y1,y2),w=Math.abs(x2-x1),h=Math.abs(y2-y1);if(w<5||h<5)return;(redactBoxes[redactPage]=redactBoxes[redactPage]||[]).push({x,y,w,h});redactCountUpdate();renderRedactPage()})})();
+async function doRedact(){if(!redactFile)return toast('Load a PDF first');const total=Object.values(redactBoxes).reduce((a,l)=>a+l.length,0);if(!total)return toast('Mark at least one redaction first');try{const out=await PDFDocument.create();const srcLib=await PDFDocument.load(redactFile.buf.slice(0),{ignoreEncryption:true});const{jsPDF}=window.jspdf;for(let i=0;i<redactPdf.numPages;i++){const boxes=redactBoxes[i];if(!boxes||!boxes.length){const[p]=await out.copyPages(srcLib,[i]);out.addPage(p);continue}const page=await redactPdf.getPage(i+1);const vp1=page.getViewport({scale:1});const RS=2.5;const vp=page.getViewport({scale:RS});const cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);await page.render({canvasContext:cx,viewport:vp}).promise;cx.fillStyle='#000';boxes.forEach(b=>cx.fillRect(b.x*RS,b.y*RS,b.w*RS,b.h*RS));const img=await out.embedJpg(cv.toDataURL('image/jpeg',.92));const p=out.addPage([vp1.width,vp1.height]);p.drawImage(img,{x:0,y:0,width:vp1.width,height:vp1.height})}const bytes=await out.save();const blob=new Blob([bytes],{type:'application/pdf'});const nm=redactFile.name.replace(/\.pdf$/i,'')+' — Redacted';addDoc(nm,'Redacted',redactPdf.numPages,blob);$('redactResult').innerHTML=`<div class="success">✅ <b>Redaction applied!</b> ${total} area(s) permanently removed — redacted pages were flattened to images so the text underneath is gone, not just hidden.<br>${dlLink(blob,nm+'.pdf')} • Saved to My Documents</div>`;toast('Redacted PDF saved ✓')}catch(e){toast('Could not apply redactions')}}
+
+/* ---------- COMPARE PDF ---------- */
+let cmpA=null,cmpB=null;
+$('cmpAInput').addEventListener('change',async e=>{const f=e.target.files[0];if(f){cmpA={name:f.name,buf:await f.arrayBuffer()};$('cmpAInfo').innerHTML=`<b>${esc(f.name)}</b> • ${fmt(f.size)}`}e.target.value=''});
+$('cmpBInput').addEventListener('change',async e=>{const f=e.target.files[0];if(f){cmpB={name:f.name,buf:await f.arrayBuffer()};$('cmpBInfo').innerHTML=`<b>${esc(f.name)}</b> • ${fmt(f.size)}`}e.target.value=''});
+function diffLines(a,b){const m=a.length,n=b.length;const dp=Array.from({length:m+1},()=>new Uint16Array(n+1));for(let i=m-1;i>=0;i--)for(let j=n-1;j>=0;j--)dp[i][j]=a[i]===b[j]?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);const ops=[];let i=0,j=0;while(i<m&&j<n){if(a[i]===b[j]){ops.push(['=',a[i]]);i++;j++}else if(dp[i+1][j]>=dp[i][j+1]){ops.push(['-',a[i]]);i++}else{ops.push(['+',b[j]]);j++}}while(i<m){ops.push(['-',a[i]]);i++}while(j<n){ops.push(['+',b[j]]);j++}return ops}
+async function doCompare(){if(!cmpA||!cmpB)return toast('Select both PDFs first');$('cmpResult').innerHTML='<p class="kbd">Comparing…</p>';try{const A=await pdfPagesItems(cmpA.buf),B=await pdfPagesItems(cmpB.buf);const total=Math.max(A.pages.length,B.pages.length);let add=0,del=0,samePages=0,html='';for(let i=0;i<total;i++){const la=A.pages[i]?itemsToLines(A.pages[i].items):[];const lb=B.pages[i]?itemsToLines(B.pages[i].items):[];const ops=diffLines(la,lb);const pa=ops.filter(o=>o[0]==='+').length,pd=ops.filter(o=>o[0]==='-').length;add+=pa;del+=pd;if(!pa&&!pd)samePages++;const changed=ops.filter(o=>o[0]!=='=');html+=`<div style="border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px"><b>Page ${i+1}</b> ${!pa&&!pd?'<span class="pill pill-green">Identical text</span>':`<span class="pill" style="background:#FEF2F2;color:#991B1B">− ${pd} line(s)</span> <span class="pill" style="background:#ECFDF5;color:#065F46">+ ${pa} line(s)</span>`}${changed.length?'<div style="margin-top:10px;max-height:300px;overflow:auto">'+changed.slice(0,120).map(o=>`<div class="diff-line ${o[0]==='+'?'diff-add':'diff-del'}">${o[0]} ${esc(o[1])}</div>`).join('')+(changed.length>120?`<p class="kbd">…and ${changed.length-120} more changed lines on this page</p>`:'')+'</div>':''}</div>`}const totalLines=add+del;$('cmpResult').innerHTML=`<div class="success">✅ <b>Comparison complete.</b> ${total} page(s) compared • ${samePages} page(s) with identical text • <b>${del}</b> line(s) removed and <b>${add}</b> line(s) added in “${esc(cmpB.name)}”.${totalLines===0?'<br>The two PDFs have identical text content.':''}</div>`+html;toast('Comparison complete ✓')}catch(e){$('cmpResult').innerHTML='';toast('Could not compare — one file may be protected or scanned')}}
+
+/* ---------- CROP PDF ---------- */
+let cropFile=null,cropPdf=null,cropPageImg=null;
+$('cropInput').addEventListener('change',async e=>{const f=e.target.files[0];if(f)acceptCrop({name:f.name,buf:await f.arrayBuffer()});e.target.value=''});
+async function acceptCrop(f){cropFile=f;try{cropPdf=await pdfjsLib.getDocument({data:f.buf.slice(0)}).promise;const page=await cropPdf.getPage(1);const vp=page.getViewport({scale:Math.min(700/page.getViewport({scale:1}).width,1.5)});const cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;await page.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;cropPageImg=cv;$('cropInfo').innerHTML=`<b>${esc(f.name)}</b> • ${cropPdf.numPages} pages — adjust the trims`;$('cropTools').style.display='block';cropPreview()}catch(e){toast('Could not open that PDF')}}
+function cropPreview(){if(!cropPageImg)return;['L','R','T','B'].forEach(k=>{$('crop'+k+'v').textContent=$('crop'+k).value});const cv=$('cropCanvas'),x=cv.getContext('2d');cv.width=cropPageImg.width;cv.height=cropPageImg.height;x.drawImage(cropPageImg,0,0);const L=+$('cropL').value/100*cv.width,R=+$('cropR').value/100*cv.width,T=+$('cropT').value/100*cv.height,B=+$('cropB').value/100*cv.height;x.fillStyle='rgba(10,25,49,.45)';x.fillRect(0,0,cv.width,T);x.fillRect(0,cv.height-B,cv.width,B);x.fillRect(0,T,L,cv.height-T-B);x.fillRect(cv.width-R,T,R,cv.height-T-B);x.strokeStyle='#E5322D';x.lineWidth=3;x.strokeRect(L,T,cv.width-L-R,cv.height-T-B)}
+async function doCrop(){if(!cropFile)return toast('Load a PDF first');try{const doc=await PDFDocument.load(cropFile.buf.slice(0));const L=+$('cropL').value/100,R=+$('cropR').value/100,T=+$('cropT').value/100,B=+$('cropB').value/100;const scope=$('cropScope').value;const pages=doc.getPages();pages.forEach((p,i)=>{if(scope==='first'&&i>0)return;const{width,height}=p.getSize();p.setCropBox(width*L,height*B,width*(1-L-R),height*(1-T-B))});const bytes=await doc.save();const blob=new Blob([bytes],{type:'application/pdf'});const nm=cropFile.name.replace(/\.pdf$/i,'')+' — Cropped';addDoc(nm,'Cropped',pages.length,blob);$('cropResult').innerHTML=`<div class="success">✅ <b>Cropped!</b> Margins trimmed (${$('cropL').value}%/${$('cropR').value}%/${$('cropT').value}%/${$('cropB').value}%) on ${scope==='all'?'all '+pages.length+' pages':'the first page'} • ${fmt(blob.size)} • Original unchanged<br>${dlLink(blob,nm+'.pdf')} • Saved to My Documents</div>`;toast('Cropped PDF saved ✓')}catch(e){toast('Could not crop that PDF')}}
+
+/* ---------- INIT ---------- */
+buildDrawer();buildHome();buildFooterCols();loadSettingsUI();applyLang();initDrops();
+idb.all().then(list=>{docs=list;renderDocs();renderRecent()});
+</script>
+</body>
+</html>
